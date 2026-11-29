@@ -1,4 +1,4 @@
-"""Loading and lookup of the user stories."""
+"""Lädt die Userstories und findet eine Story per ID."""
 
 from __future__ import annotations
 
@@ -9,19 +9,14 @@ from typing import Any
 
 
 def load_user_stories(source: Any) -> list[dict[str, Any]]:
-    """Load and validate user stories from a file path or an open JSON file.
-
-    Expected format: a list of objects with ``id``, ``title``, ``story`` and a
-    non-empty list ``acceptance_criteria``. Each story is returned with its
-    criteria joined into ``ac_blob`` (one criterion per line).
-    """
+      """Lädt die Userstories aus einer JSON-Datei und prüft sie"""
     try:
-        if isinstance(source, (str, Path)):
+        if isinstance(source, (str, Path)):         # Dateipfad oder schon geöffnete Datei
             with open(source, encoding="utf-8") as handle:
                 data = json.load(handle)
         else:
             data = json.load(source)
-    except Exception as error:
+    except Exception as error:     # Lesefehler mit Meldung weitergeben
         raise ValueError(f"Could not read bulk user stories JSON: {error}") from error
 
     if not isinstance(data, list):
@@ -36,6 +31,7 @@ def load_user_stories(source: Any) -> list[dict[str, Any]]:
         story = str(entry.get("story", "")).strip()
         criteria = entry.get("acceptance_criteria", [])
 
+            # Pflichtfelder prüfen
         if not story_id:
             raise ValueError(f"Entry {index} is missing 'id'.")
         if not story:
@@ -52,15 +48,15 @@ def load_user_stories(source: Any) -> list[dict[str, Any]]:
                 "id": story_id,
                 "title": str(entry.get("title", "")).strip(),
                 "story": story,
-                "ac_blob": "\n".join(lines),
-                "acceptance_criteria_count": len(lines),
+                "ac_blob": "\n".join(lines),                 # Alle Kriterien als ein Text, eins pro Zeile.
+                "acceptance_criteria_count": len(lines),    # Anzahl der Akzeptanztanzkriterien merken
             }
         )
     return stories
 
 
 def normalize_story_id(value: Any) -> str:
-    """Turn inputs such as ``1``, ``01`` or ``us-1`` into ``US-1``."""
+    """Macht aus 1, 01 oder us-1 einheitlich US-1."""
     raw = str(value or "").strip().upper()
     if not raw:
         return ""
@@ -69,6 +65,7 @@ def normalize_story_id(value: Any) -> str:
 
 
 def find_user_story(stories: list[dict[str, Any]], lookup: Any) -> dict[str, Any] | None:
+    """Sucht eine Story per ID. Nicht gefunden: None."""
     wanted = normalize_story_id(lookup)
     for story in stories:
         if normalize_story_id(story.get("id", "")) == wanted:
