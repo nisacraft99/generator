@@ -35,46 +35,49 @@ _SUMMARY_METRICS = (
 
 def render(resources: Resources) -> None:
     """Zeigt Abschnitt 3"""
-    st.markdown("---")
-    st.subheader("Bulk Evaluation")
-    st.write(
-        "This runs all user stories in a bulk JSON file. For every user story, the tool generates "
-        "test cases once without UI context and once with UI context. You can repeat the whole run "
-        "multiple times to get more stable average scores."
-    )
-
-    repetitions = int(
-        st.number_input(
-            "How many repetitions per variant?",
-            min_value=1,
-            max_value=20,
-            value=5,
-            step=1,
-            # Beispiel: 25 Stories × 2 Varianten × 5 = 250 Generierungen
-            help="Example: 5 repetitions with 25 user stories means 25 × 2 variants × 5 = 250 generations.",
+    # Eingeklappt, außer ein Lauf läuft, ist gerade fertig geworden oder es gibt Ergebnisse
+    job = bulk_jobs.latest()
+    job_to_show = job is not None and (job.running or st.session_state.get("bulk_job_seen") != job.job_id)
+    has_content = job_to_show or st.session_state.get("bulk_results_df") is not None
+    with st.expander("Bulk Evaluation", expanded=has_content):
+        st.write(
+            "This runs all user stories in a bulk JSON file. For every user story, the tool generates "
+            "test cases once without UI context and once with UI context. You can repeat the whole run "
+            "multiple times to get more stable average scores."
         )
-    )
-    stories_upload = st.file_uploader(
-        f"Optional: upload {config.USER_STORIES_PATH.name}. If nothing is uploaded, the app uses the "
-        f"local file in the {config.DATA_DIR.name} folder.",
-        type=["json"],
-        key="bulk_userstories_upload",
-    )
 
-    uploaded_checkpoint, use_current_stories, show_saved, reevaluate, restore = _render_reevaluation_controls()
-    stories = _preview_stories(stories_upload)
+        repetitions = int(
+            st.number_input(
+                "How many repetitions per variant?",
+                min_value=1,
+                max_value=20,
+                value=5,
+                step=1,
+                # Beispiel: 25 Stories × 2 Varianten × 5 = 250 Generierungen
+                help="Example: 5 repetitions with 25 user stories means 25 × 2 variants × 5 = 250 generations.",
+            )
+        )
+        stories_upload = st.file_uploader(
+            f"Optional: upload {config.USER_STORIES_PATH.name}. If nothing is uploaded, the app uses the "
+            f"local file in the {config.DATA_DIR.name} folder.",
+            type=["json"],
+            key="bulk_userstories_upload",
+        )
 
-    if show_saved and uploaded_checkpoint is not None:
-        _show_saved_results(uploaded_checkpoint)
-    if reevaluate and uploaded_checkpoint is not None:
-        _reevaluate(resources, uploaded_checkpoint, stories, use_current_stories)
-    if restore and uploaded_checkpoint is not None:
-        _restore(uploaded_checkpoint)
+        uploaded_checkpoint, use_current_stories, show_saved, reevaluate, restore = _render_reevaluation_controls()
+        stories = _preview_stories(stories_upload)
 
-    _render_run_controls(resources, stories, repetitions)
-    _render_summary()
-    _render_downloads()
-    _render_run_details(resources)
+        if show_saved and uploaded_checkpoint is not None:
+            _show_saved_results(uploaded_checkpoint)
+        if reevaluate and uploaded_checkpoint is not None:
+            _reevaluate(resources, uploaded_checkpoint, stories, use_current_stories)
+        if restore and uploaded_checkpoint is not None:
+            _restore(uploaded_checkpoint)
+
+        _render_run_controls(resources, stories, repetitions)
+        _render_summary()
+        _render_downloads()
+        _render_run_details(resources)
 
 
 # --------------------------------------------------------------------- Eingaben
