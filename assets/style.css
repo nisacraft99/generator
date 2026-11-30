@@ -21,6 +21,11 @@ label, p, span, div {
   font-family: var(--font-main) !important;
 }
 
+/* Icons (z. B. der Pfeil beim Ausklappen) brauchen ihre eigene Schrift */
+[data-testid="stIconMaterial"] {
+  font-family: "Material Symbols Rounded" !important;
+}
+
 .stApp {
   background: radial-gradient(circle at top left, #1e293b 0, var(--app-bg) 38%, #020617 100%) !important;
   color: var(--text-main) !important;
