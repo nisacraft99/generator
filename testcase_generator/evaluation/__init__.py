@@ -1,4 +1,4 @@
-"""Bewertet generierte Testfälle mit vier Metriken."""
+"""Bewertet generierte Testfälle mit den 4 Metriken"""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .navigation import (
 )
 from .role_coverage import evaluate_role_coverage
 
-# Nur diese Funktion wird von außen genutzt.
+# Nur diese Funktion wird von außen genutzt
 __all__ = ["evaluate_test_cases"]
 
 
@@ -29,8 +29,8 @@ def evaluate_test_cases(
     judge_state: dict[str, Any] | None = None,
     persist: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
-    """Berechnet alle vier Metriken. Die Navigations-Metriken nur mit UI-Kontext."""
-    # Im Bulk-Lauf werden die Judge-Urteile direkt gespeichert.
+    """Berechnet alle vier Metriken. Die Navigations-Metriken nur mit UI-Kontext"""
+    # Im Bulk-Lauf werden die Judge-Urteile direkt gespeichert
     ac = evaluate_ac_coverage(resources.client, story, cases, ac_blob, judge_state, persist)
 
     if use_ui_context:
