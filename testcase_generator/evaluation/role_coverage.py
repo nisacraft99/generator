@@ -10,11 +10,11 @@ from .text import normalize_text
 
 
 def required_roles(story: str, ac_blob: str) -> list[str]:
-    """Findet die Rollen, die die Userstory fordert."""
+    """Findet die Rollen, die die Userstory fordert"""
     text = normalize_text(story + " " + ac_blob)
     found = set()
     for role in ROLES:
-        # Suchmuster wie as a manager oder only a director.
+        # Suchmuster wie as a manager oder only a director
         patterns = [
             rf"\bas\s+(?:a|an)?\s*{role}\b",
             rf"\buser\s+with\s+the\s+role\s+{role}\b",
@@ -33,14 +33,14 @@ def required_roles(story: str, ac_blob: str) -> list[str]:
 
 
 def step_logs_in_as(step_text: str, role: str) -> bool:
-    """Prüft, ob sich ein Schritt mit dieser Rolle einloggt."""
+    """Prüft, ob sich ein Schritt mit dieser Rolle einloggt"""
     text = normalize_text(step_text)
     if not text:
         return False
 
-    # Alle Rollennamen für das Suchmuster.
+    # Alle Rollennamen für das Suchmuster
     any_role = "|".join(re.escape(name) for name in ROLES)
-    # Suchmuster: Log in as ... Rolle, ohne andere Rolle dazwischen.
+    # Suchmuster: Log in as ... Rolle, ohne andere Rolle dazwischen
     pattern = re.compile(
         rf"\b(?:log\s*in|login|logged\s*in|sign\s*in|signed\s*in)\s+"
         rf"(?:as|with)\s+"
@@ -52,7 +52,7 @@ def step_logs_in_as(step_text: str, role: str) -> bool:
 
 
 def generated_roles(cases: list[dict[str, Any]]) -> list[str]:
-    """Sammelt die Rollen, mit denen sich die Testfälle einloggen."""
+    """Sammelt die Rollen, mit denen sich die Testfälle einloggen"""
     found = set()
     for case in cases:
         for step in case.get("steps", []) or []:
@@ -66,7 +66,7 @@ def generated_roles(cases: list[dict[str, Any]]) -> list[str]:
 
 
 def evaluate_role_coverage(story: str, ac_blob: str, cases: list[dict[str, Any]]) -> dict[str, Any]:
-    """Berechnet den Anteil der geforderten Rollen, die vorkommen (in %)."""
+    """Berechnet den Anteil der geforderten Rollen, die vorkommen (in %)"""
     required = required_roles(story, ac_blob)
     generated = generated_roles(cases)
     covered = sorted(set(required) & set(generated))
