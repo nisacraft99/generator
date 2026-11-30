@@ -1,4 +1,4 @@
-"""Lädt die Userstories und findet eine Story per ID."""
+"""Lädt die Userstories und findet eine Story per ID"""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def load_user_stories(source: Any) -> list[dict[str, Any]]:
                 "id": story_id,
                 "title": str(entry.get("title", "")).strip(),
                 "story": story,
-                "ac_blob": "\n".join(lines),                 # Alle Kriterien als ein Text, eins pro Zeile.
+                "ac_blob": "\n".join(lines),                 # Alle Kriterien als ein Text, eins pro Zeile
                 "acceptance_criteria_count": len(lines),    # Anzahl der Akzeptanztanzkriterien merken
             }
         )
@@ -56,7 +56,7 @@ def load_user_stories(source: Any) -> list[dict[str, Any]]:
 
 
 def normalize_story_id(value: Any) -> str:
-    """Macht aus 1, 01 oder us-1 einheitlich US-1."""
+    """Macht aus 1, 01 oder us-1 einheitlich US-1"""
     raw = str(value or "").strip().upper()
     if not raw:
         return ""
@@ -65,7 +65,7 @@ def normalize_story_id(value: Any) -> str:
 
 
 def find_user_story(stories: list[dict[str, Any]], lookup: Any) -> dict[str, Any] | None:
-    """Sucht eine Story per ID. Nicht gefunden: None."""
+    """Sucht eine Story per ID. Nicht gefunden: None"""
     wanted = normalize_story_id(lookup)
     for story in stories:
         if normalize_story_id(story.get("id", "")) == wanted:
