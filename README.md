@@ -1,179 +1,265 @@
 # User Story → Testcase Generator
 
-Streamlit-Anwendung, die aus Userstories und Akzeptanzkriterien manuelle Testfälle
-generiert und die Ergebnisse automatisch bewertet. Jede Userstory wird in zwei
-Varianten generiert: ohne und mit UI-Kontext (`data/ui_context.json`). Beide
-Varianten verwenden denselben Prompt; der einzige Unterschied ist, ob die
-UI-Datei Teil der Modelleingabe ist.
+Dieses Programm schreibt automatisch Testfälle. Du gibst eine Userstory und ihre
+Akzeptanzkriterien ein, und eine KI (GPT-5.6 Luna von OpenAI) erstellt daraus Testfälle.
+Danach kann das Programm die Testfälle automatisch bewerten.
 
-## Start
+Es ist der Prototyp zur Bachelorarbeit „Entwicklung und Evaluierung eines LLM-basierten
+Testfall-Generators unter Berücksichtigung von UI-Kontextinformationen“
+(Universität Münster, 2026).
+
+Jede Userstory kann auf zwei Arten generiert werden:
+
+- **ohne UI-Kontext:** Die KI bekommt nur die Userstory.
+- **mit UI-Kontext:** Die KI bekommt zusätzlich einen Plan der Oberfläche
+  (`data/ui_context.json`). Daraus weiß sie, welche Seiten und Knöpfe es gibt und wie man
+  dorthin kommt.
+
+Sonst ist alles gleich, auch der Prompt.
+
+---
+
+## 1. Was du brauchst
+
+- **Python 3.10 oder neuer.** Prüfen mit `python --version` im Terminal.
+- **Einen OpenAI-API-Key.** Den brauchst du nur zum Generieren und Bewerten. Jeder Aufruf
+  kostet Geld. Gespeicherte Ergebnisse ansehen geht auch ohne Key.
+- **Ein Passwort für die App.** Das denkst du dir selbst aus.
+
+## 2. Installieren (nur einmal)
+
+Öffne ein Terminal im Projektordner und tippe:
 
 ```bash
 pip install -r requirements.txt
+```
+
+## 3. Key und Passwort eintragen (nur einmal)
+
+**API-Key:** Lege im Projektordner eine Datei `.env` an mit diesem Inhalt:
+
+```
+OPENAI_API_KEY=sk-dein-key
+```
+
+**Passwort:** Lege im Projektordner einen Ordner `.streamlit` an und darin eine Datei
+`secrets.toml` mit diesem Inhalt:
+
+```toml
+APP_PASSWORD = "dein-passwort"
+```
+
+> **Achtung:** Das Passwort gehört **nicht** in die `.env`. Dort wird es beim Login nicht
+> gefunden, und du kommst nicht rein.
+
+Statt der Dateien gehen auch Umgebungsvariablen mit denselben Namen.
+
+## 4. Starten
+
+```bash
 streamlit run app.py
 ```
 
-Benötigte Einstellungen:
+Der Browser öffnet sich von selbst, meistens unter <http://localhost:8501>. Gib dein Passwort
+ein und klicke auf **Sign in**.
 
-| Name | Zweck | Ort |
+Beenden: im Terminal **Strg + C** drücken.
+
+---
+
+## 5. So benutzt du die App
+
+Die Oberfläche ist auf Englisch. Nach dem Login siehst du oben den Generator. Darunter liegen
+zwei eingeklappte Bereiche. Ein Klick auf den Titel klappt sie auf.
+
+### Oben: der Generator (eine eigene Userstory)
+
+1. **User Story ID** eintragen, z. B. `US-4`. Das ist optional, aber zum Bewerten nötig.
+2. **User Story** eintragen.
+3. **Acceptance Criteria** eintragen: **ein Kriterium pro Zeile**.
+4. Auf **Export without UI context** oder **Export with UI context** klicken.
+   Die Knöpfe sind grau, solange Userstory oder Kriterien fehlen.
+5. Mit **Download PDF** die Testfälle als PDF herunterladen.
+6. Optional: Mit **Evaluate current output** die Testfälle bewerten.
+   Dafür braucht man eine ID. Die Navigations-Metriken gibt es nur für die 25 Userstories
+   aus der Arbeit (`US-1` bis `US-25`).
+
+### Single User Story Export (eine Userstory aus der Datei)
+
+Hier musst du nichts abtippen. Die App holt die Userstory aus `data/bulk_userstories.json`.
+
+1. Nummer eintragen, z. B. `1` oder `US-1`.
+2. Variante wählen: mit oder ohne UI-Kontext.
+3. **Generate single export** klicken, danach **Download single export PDF**.
+4. Optional: **Evaluate single export** zum Bewerten.
+
+### Bulk Evaluation (das Experiment aus der Arbeit)
+
+Damit laufen **alle** Userstories auf einmal durch, jeweils ohne und mit UI-Kontext.
+
+> **Achtung, das kostet Geld.** Mit 25 Userstories und 5 Wiederholungen sind das
+> 250 Generierungen und 2.410 Bewertungen (eine pro Kriterium). Die App zeigt vor dem Start,
+> wie viele Aufrufe es höchstens werden.
+
+1. Anzahl der Wiederholungen wählen (Standard: 5).
+2. Optional eine eigene Userstory-Datei hochladen. Sonst nimmt die App
+   `data/bulk_userstories.json`.
+3. **Run / resume bulk evaluation** klicken.
+
+Gut zu wissen:
+
+- Der Lauf geht weiter, auch wenn du die Seite schließt.
+- Wird er abgebrochen, klickst du einfach noch einmal auf **Run / resume bulk evaluation**.
+  Er macht dort weiter, wo er war. Schon Bezahltes wird **nicht** noch einmal bezahlt.
+- Am Ende siehst du die Durchschnittswerte beider Varianten. Unter **Bulk Run Details**
+  kannst du jeden einzelnen Durchlauf ansehen und als PDF herunterladen.
+- Die Ergebnisse gibt es auch als CSV-Datei zum Download.
+
+**Sicherung:** Der Zwischenstand liegt im Ordner `.bulk_checkpoints/`. Lade ihn ab und zu mit
+**Download checkpoint (current state)** herunter. Läuft die App auf einem Server, kann dieser
+Ordner bei einem Neustart verloren gehen.
+
+### Gespeicherte Ergebnisse ansehen (kostenlos)
+
+Hast du eine Checkpoint-Datei, z. B. aus dem Experiment der Arbeit:
+
+1. **Bulk Evaluation** aufklappen.
+2. Datei bei **Upload existing bulk checkpoint / runs JSON** hochladen.
+3. Einen der drei Knöpfe wählen:
+   - **Show saved results (NO API CALLS):** Nur ansehen. Kostet nichts.
+   - **Re-evaluate uploaded runs only (NO generation):** Neu bewerten, aber nicht neu
+     generieren.
+   - **Restore to continue the bulk run:** Datei zurück auf den Server legen und den Lauf
+     danach fortsetzen.
+
+---
+
+## 6. Was die vier Zahlen bedeuten
+
+| Metrik | Frage in einfachen Worten | Für welche Variante? |
 |---|---|---|
-| `OPENAI_API_KEY` | Zugriff auf die Modelle | Umgebungsvariable oder `.env` |
-| `APP_PASSWORD` | Passwort der Anwendung | Umgebungsvariable oder `.streamlit/secrets.toml` |
+| **AC Coverage** | Wird jedes Akzeptanzkriterium von mindestens einem Testfall getestet? Das entscheidet eine zweite KI (der „Judge“). | beide |
+| **Role Coverage** | Gibt es für jede Rolle aus der Userstory (Director, Manager, Agent) einen Testfall, der sich mit ihr anmeldet? | beide |
+| **Target Node Coverage** | Kommen die Testfälle an allen wichtigen Stellen der Oberfläche an, z. B. am „Create“-Knopf? | nur mit UI-Kontext |
+| **Navigation Path Correctness** | Nimmt jeder Testfall den richtigen Weg zur Funktion, also die richtige Konsole und das richtige Modul? | nur mit UI-Kontext |
 
-## Aufbau
+Alle Werte sind Prozente: 100 % heißt alles erfüllt.
+
+Ohne UI-Kontext steht bei den zwei Navigations-Metriken **N/A**. Das ist richtig so, denn ohne
+den Plan der Oberfläche gibt es nichts, womit man den Weg vergleichen könnte.
+
+Die App zeigt außerdem einen **Overall Score** an. Er ist nur ein Durchschnitt und wird in der
+Arbeit **nicht** verwendet. Man kann ihn zwischen den Varianten nicht vergleichen: Ohne
+UI-Kontext mittelt er 2 Metriken, mit UI-Kontext 4.
+
+---
+
+## 7. Häufige Probleme
+
+| Problem | Lösung |
+|---|---|
+| Login klappt nicht („Wrong password“) | Das Passwort steht nicht in `.streamlit/secrets.toml` (siehe Schritt 3). In der `.env` funktioniert es nicht. |
+| Fehler „OpenAI client not initialized“ | Der API-Key fehlt. `.env` prüfen (siehe Schritt 3). |
+| Export-Knöpfe sind grau | Userstory **und** Akzeptanzkriterien ausfüllen. |
+| **Evaluate current output** ist grau | Erst generieren und eine User Story ID eintragen. |
+| **Run / resume bulk evaluation** ist grau | Der API-Key fehlt, oder die Userstory-Datei ist leer oder fehlerhaft. |
+| Navigations-Metriken fehlen | Ohne UI-Kontext generiert, oder die ID gehört nicht zu `US-1` bis `US-25`. |
+| Bulk-Ergebnisse nach einem Server-Neustart weg | Gesicherten Checkpoint hochladen und **Restore to continue the bulk run** klicken. |
+| Änderungen am Code erscheinen nicht | App mit Strg + C beenden und neu starten. |
+
+---
+
+## 8. Was liegt wo?
 
 ```
-app.py                        Einstiegspunkt der Streamlit-Anwendung
+app.py                        Startet die App
 data/
-  bulk_userstories.json       Userstories mit Akzeptanzkriterien
-  ui_context.json             UI-Kontext: Knoten und Beziehungen der Anwendung
-  navigation_targets.json     Soll-Navigation je Userstory
+  bulk_userstories.json       Die 25 Userstories mit Akzeptanzkriterien
+  ui_context.json             Plan der Oberfläche: Seiten, Knöpfe und wie sie zusammenhängen
+  navigation_targets.json     Richtiger Weg und Zielstellen je Userstory
 prompts/
-  generator_system.txt        System-Prompt der Testfallgenerierung
-  judge_system.txt            System-Prompt des LLM-as-a-Judge
-assets/style.css              Gestaltung der Oberfläche
+  generator_system.txt        Anweisung an die KI, die Testfälle schreibt
+  judge_system.txt            Anweisung an die KI, die bewertet (Judge)
+assets/style.css              Aussehen der App
 testcase_generator/
-  config.py                   Pfade, Modelle, Parameter, Varianten, Vokabular der Anwendung
-  resources.py                OpenAI-Client, UI-Kontext, Soll-Navigation
-  user_stories.py             Laden und Prüfen der Userstories
-  ui_model.py                 Datenmodell des UI-Kontexts
-  generation.py               Generierung, Verarbeitung der Modellantwort, Protokoll des Aufrufs
-  evaluation/
-    ac_coverage.py            Acceptance Criteria Coverage (LLM-as-a-Judge)
-    role_coverage.py          Role Coverage
-    navigation.py             Navigation Path Correctness, Target Node Coverage
-    text.py                   Textaufbereitung für die regelbasierten Metriken
-  experiment.py               Bulk-Lauf, Neuauswertung, Zusammenfassungen
-  checkpoints.py              Zwischenstände eines Bulk-Laufs
-  bulk_jobs.py                Bulk-Lauf im Hintergrund, unabhängig vom Browser
-  pdf_report.py               PDF-Export
-  ui/                         Abschnitte der Oberfläche
+  config.py                   Einstellungen: Modelle, Pfade, Varianten
+  generation.py               Testfälle generieren und die Antwort der KI lesen
+  evaluation/                 Die vier Metriken
+  experiment.py               Bulk-Lauf und Zusammenfassungen
+  checkpoints.py              Zwischenstände speichern und laden
+  bulk_jobs.py                Bulk-Lauf im Hintergrund
+  pdf_report.py               PDF erstellen
+  ui/                         Die Bereiche der Oberfläche
 tests/                        Automatische Tests
 ```
 
-## Metriken
+## 9. Wo man was ändert
 
-| Metrik | Varianten | Liest | Berechnung |
-|---|---|---|---|
-| Acceptance Criteria Coverage | beide | Schritt-Text | abgedeckte Kriterien / alle Kriterien |
-| Role Coverage | beide | Schritt-Text | Rollen mit Login-Schritt / in der Userstory genannte Rollen |
-| Navigation Path Correctness | mit UI-Kontext | `ui_node_id` | Testfälle mit korrektem Basispfad / bewertbare Testfälle |
-| Target Node Coverage | mit UI-Kontext | `ui_node_id` | erreichte Zielknoten / alle Zielknoten der Userstory |
+- **Anweisungen an die KI:** die zwei Dateien in `prompts/`
+- **Modelle und Einstellungen:** `testcase_generator/config.py`
+- **Userstories, Oberflächen-Plan, richtige Wege:** die Dateien in `data/`
 
-Die beiden Navigationsmetriken prüfen die `ui_node_id` der Schritte, nicht den
-Schritt-Text. Ohne UI-Kontext gibt es keine `ui_node_id`, deshalb werden sie nur
-für die Variante mit UI-Kontext berechnet.
+Wichtig: Nach einer Änderung passt ein alter Zwischenstand oft nicht mehr.
 
-### Acceptance Criteria Coverage
+| Was du änderst | Was beim nächsten Bulk-Lauf passiert |
+|---|---|
+| Userstories, Anzahl der Wiederholungen, UI-Kontext, Generator-Prompt oder Generator-Einstellungen | Alles wird neu generiert (neuer Checkpoint) |
+| Judge-Prompt, Judge-Modell, Reasoning-Einstellung des Judge oder `JUDGE_VERSION` | Testfälle bleiben, nur die Bewertung wird neu gemacht |
+| richtige Wege (`navigation_targets.json`) oder Bewertungs-Code | Nichts wird neu bezahlt, nur die Zahlen werden neu berechnet |
 
-Ein zweites Modell (Judge) bekommt je ein Akzeptanzkriterium und alle Testfälle
-einer Ausgabe und entscheidet „abgedeckt“ oder „nicht abgedeckt“. Die Userstory
-erhält es als Kontext, damit Abkürzungen und Rollen im Kriterium verständlich
-sind; beurteilt wird nur das eine Kriterium. Die Regeln stehen in
-`prompts/judge_system.txt`.
+---
 
-Grenzen: Das Urteil stammt von einem Sprachmodell und kann falsch oder
-uneinheitlich sein. Schlägt ein Judge-Aufruf fehl, bleibt die Ausgabe
-unvollständig und wird nicht als 0 % gezählt.
+## 10. Für Fortgeschrittene
 
-### Role Coverage
+### Wie die Metriken genau rechnen
 
-Eine Rolle gilt als gefordert, wenn sie in Userstory oder Akzeptanzkriterien als
-Akteur oder in einer Berechtigungsregel vorkommt („As a Manager“, „only a user
-with the role director“). Sie gilt als abgedeckt, wenn ein Schritt ausdrücklich
-mit ihr anmeldet („Log in as Manager“).
+**AC Coverage:** Der Judge bekommt pro Aufruf **ein** Kriterium, die Userstory als
+Hintergrund und alle Testfälle. Er antwortet mit „abgedeckt“ oder „nicht abgedeckt“ plus
+Begründung. Die Regeln stehen in `prompts/judge_system.txt`.
+Grenze: Der Judge ist selbst eine KI und kann sich irren. Schlägt ein Aufruf fehl, zählt das
+Kriterium nicht als 0 %. Die Bewertung bleibt dann offen und wird beim Fortsetzen nachgeholt.
 
-Grenzen: Geprüft wird nur der Login-Schritt, nicht ob die Rolle inhaltlich
-richtig getestet wird.
+**Role Coverage:** Eine Rolle ist gefordert, wenn Userstory oder Kriterien sie als Handelnde
+oder in einer Rechte-Regel nennen („As a Manager“, „only a user with the role director“). Sie
+ist abgedeckt, wenn ein Schritt sich ausdrücklich mit ihr anmeldet („Log in as Manager“).
+Grenze: Geprüft wird nur der Login-Schritt, nicht ob die Rolle inhaltlich richtig getestet
+wird.
 
-### Navigation Path Correctness
-
-Je Userstory legt `required_per_testcase` in `navigation_targets.json` den
-Basispfad fest, zum Beispiel Coordination → Team Meeting → TM Detail. Ein
-Testfall ist korrekt, wenn seine `ui_node_id`-Werte diesen Pfad vollständig und
-in der richtigen Reihenfolge enthalten und keine unbekannte ID vorkommt. Weitere
-Knoten davor, dazwischen oder danach sind erlaubt.
-
-Löst ein Schritt laut UI-Datei einen Übergang aus (etwa der Klick auf einen
-ID-Link), zählt der erreichte Bildschirm mit, auch wenn er keine eigene ID
-trägt. Fehlende Vorgängerknoten werden nie ergänzt.
-
+**Navigation Path Correctness:** `required_per_testcase` in `navigation_targets.json` legt
+den Basispfad fest, z. B. Coordination → Team Meeting → TM Dashboard. Ein Testfall ist
+korrekt, wenn seine `ui_node_id`-Werte diese Stationen in dieser Reihenfolge enthalten und
+keine erfundene ID vorkommt. Weitere Schritte davor, dazwischen oder danach sind erlaubt.
+Seiten, die sich durch einen Klick öffnen, zählen mit.
 Grenzen:
 
-- Testfälle, in denen eine Rolle ein Modul gar nicht öffnen darf, haben keinen
-  Pfad zur Funktion und werden nicht bewertet. Diese Testfälle werden an
-  Stichwörtern erkannt (`NO_ACCESS_ROLES`, `NO_ACCESS_AREA_WORDS` in `config.py`
-  und Formulierungen in `navigation.py`). Die Erkennung kann Testfälle falsch
-  einordnen. Der Wert `correctness_pct_without_skipping` gibt deshalb zusätzlich
-  das Ergebnis über alle Testfälle an.
-- Führt ein Button zurück auf einen Bildschirm des Basispfads, kann er den Pfad
-  erfüllen, obwohl der Testfall den Bildschirm nicht regulär geöffnet hat.
-- US-25 hat keinen Basispfad und wird nicht bewertet.
+- Testfälle, in denen eine Rolle das Modul gar nicht öffnen darf, werden übersprungen. Sie
+  werden an Stichwörtern erkannt (`NO_ACCESS_ROLES` und `NO_ACCESS_AREA_WORDS` in
+  `config.py`, Formulierungen in `navigation.py`). Das kann sich irren. Deshalb gibt
+  `correctness_pct_without_skipping` zusätzlich den Wert ohne Überspringen an.
+- Führt ein Knopf zurück auf eine Seite des Basispfads, kann das den Pfad erfüllen, obwohl
+  die Seite nicht regulär geöffnet wurde.
+- US-25 hat keinen Basispfad und wird hier nicht bewertet.
 
-### Target Node Coverage
+**Target Node Coverage:** `required_across_story` legt die Zielstellen fest. Eine Zielstelle
+gilt als erreicht, wenn sie im Weg mindestens eines Testfalls vorkommt. Berechtigungstests
+mit verweigertem Zugriff oder verweigerter Aktion zählen hier nicht.
 
-Je Userstory legt `required_across_story` die Zielknoten fest. Ein Zielknoten
-gilt als erreicht, wenn er im Pfad mindestens eines Testfalls vorkommt, der kein
-Berechtigungstest mit verweigertem Zugriff ist.
+### Nachvollziehbarkeit
 
-## Nachvollziehbarkeit
+Jeder Checkpoint speichert:
 
-Der Checkpoint eines Bulk-Laufs enthält:
+- unter `settings` die Modelle, Einstellungen und Prüfsummen (SHA-256) von Prompts,
+  UI-Kontext und richtigen Wegen;
+- für jeden Durchlauf unter `generation` Zeitpunkt, Modell, Temperatur, Tokenverbrauch,
+  Anzahl der Versuche und die unveränderte Antwort der KI;
+- für jedes Judge-Urteil Zeitpunkt, Modell, Urteil und Begründung.
 
-- unter `settings` die Modelle, Parameter und Prüfsummen (SHA-256) von Prompts,
-  UI-Kontext und Soll-Navigation;
-- je Lauf unter `generation` Zeitpunkt, angefragtes und antwortendes Modell,
-  Temperatur, Tokenverbrauch, Zahl der Versuche und die unveränderte
-  Modellantwort;
-- je Judge-Urteil Zeitpunkt, Modell, Urteil und Begründung.
-
-## Wo man was ändert
-
-- **Prompts:** die beiden Textdateien in `prompts/`.
-- **Modelle und Parameter:** `testcase_generator/config.py`.
-- **Userstories, UI-Kontext, Soll-Navigation:** die Dateien in `data/`.
-
-## Bulk-Lauf und Checkpoints
-
-Ein Bulk-Lauf generiert jede Userstory je Variante mehrfach und wertet alle
-Ausgaben aus. Der Zwischenstand wird nach jeder Generierung und jedem
-Judge-Aufruf in `.bulk_checkpoints/` gespeichert. Ein abgebrochener Lauf setzt
-dort fort, ohne bezahlte Aufrufe zu wiederholen.
-
-Der Lauf arbeitet im Hintergrund auf dem Server. Er läuft weiter, wenn die
-Seite geschlossen oder neu geladen wird oder der Rechner in den Ruhezustand
-geht; beim nächsten Öffnen zeigt die App den Fortschritt und am Ende das
-Ergebnis. Ein Checkpoint wird immer nur von einem Lauf bearbeitet.
-
-Wird die App auf dem Server neu gestartet (etwa nach einem Upload neuer
-Dateien), kann der Ordner `.bulk_checkpoints/` verloren gehen. Deshalb den
-Checkpoint zwischendurch mit „Download checkpoint (current state)“ sichern. Nach
-einem Neustart lädt man ihn unter „Upload existing bulk checkpoint“ hoch und
-stellt ihn mit „Restore to continue the bulk run“ wieder her; der Lauf setzt
-dann dort fort.
-
-Ein Checkpoint gehört zu genau einer Kombination aus Userstories,
-Wiederholungszahl und Generator-Einstellungen. Passt die Auswahl nicht, nennt
-die App die vorhandenen Checkpoints und die Wiederholungszahl, mit der sich
-einer fortsetzen lässt.
-
-Was nach einer Änderung passiert:
-
-| Geändert | Folge beim nächsten Lauf |
-|---|---|
-| Userstories, UI-Kontext, Generator-Prompt, Generator-Modell oder -Parameter | neuer Checkpoint, alles wird neu generiert |
-| Judge-Prompt oder Judge-Modell | Generierungen bleiben, alle Kriterien werden neu beurteilt |
-| Soll-Navigation oder Auswertungslogik | Generierungen und Urteile bleiben, Metriken werden neu berechnet |
-
-Gespeicherte Läufe lassen sich über die Oberfläche hochladen und ohne neue
-Generierung anzeigen oder erneut auswerten. Das gilt auch für Checkpoints
-früherer Fassungen der Anwendung.
-
-## Tests
+### Tests
 
 ```bash
 pip install pytest
 pytest
 ```
 
-Die Tests laufen ohne API-Zugriff; das Modell wird durch feste Antworten ersetzt.
+Die Tests brauchen keinen API-Key und kosten nichts. Statt der echten KI kommen feste
+Antworten zum Einsatz.
