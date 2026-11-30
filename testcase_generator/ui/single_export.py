@@ -19,8 +19,8 @@ _WITH_UI_LABEL = "with UI context"
 def render(resources: Resources) -> None:
     """Zeigt Abschnitt 2: Nummer, Variante, Knöpfe, Ergebnis"""
     state = st.session_state
-    # Eingeklappt, bis eine Story generiert wurde
-    with st.expander("Single User Story Export", expanded=bool(state.single_selected_item)):
+    # Beim Start immer eingeklappt
+    with st.expander("Single User Story Export", expanded=False):
         st.write(
             "Enter a user story number, for example `1` or `US-1`. The app loads the matching entry "
             f"from `{config.USER_STORIES_PATH.name}`. First generate the test cases/PDF, then run the "
