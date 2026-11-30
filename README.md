@@ -29,7 +29,7 @@ Ohne Installation, direkt im Browser:
 | **UMS** (Beispielanwendung) | <https://umstheapp.streamlit.app/> |
 
 - Der **Testcase Generator** ist das Programm dieser Arbeit. Er ist mit einem Passwort
-  geschützt. Das Passwort steht in der Bachelorarbeit auf Seite xx.
+  geschützt. Das Passwort steht in der Bachelorarbeit auf Seite 60.
 - **UMS** ist die fiktive Anwendung, für die die Testfälle geschrieben werden. Sie dient nur
   zur Veranschaulichung und wird in der Arbeit nicht bewertet.
 - Wurde eine App länger nicht benutzt, schläft sie. Dann auf
