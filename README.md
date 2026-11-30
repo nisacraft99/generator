@@ -151,8 +151,8 @@ Ohne UI-Kontext steht bei den zwei Navigations-Metriken **N/A**. Das ist richtig
 den Plan der Oberfläche gibt es nichts, womit man den Weg vergleichen könnte.
 
 Die App zeigt außerdem einen **Overall Score** an. Er ist nur ein Durchschnitt und wird in der
-Arbeit **nicht** verwendet. Man kann ihn zwischen den Varianten nicht vergleichen: Ohne
-UI-Kontext mittelt er 2 Metriken, mit UI-Kontext 4.
+Arbeit **nicht** ausgewertet. Man kann ihn zwischen den Varianten nicht vergleichen: Ohne
+UI-Kontext mittelt er 2 Metriken, mit UI-Kontext 4. Somit wäre ein direkter Vergleich nicht fair.
 
 ---
 
