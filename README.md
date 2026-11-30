@@ -1,6 +1,6 @@
 # User Story → Testcase Generator
 
-Dieses Programm schreibt automatisch Testfälle. Du gibst eine Userstory und ihre
+Dieses Programm schreibt automatisch Testfälle. Man gibt eine Userstory und ihre
 Akzeptanzkriterien ein, und eine KI (GPT-5.6 Luna von OpenAI) erstellt daraus Testfälle.
 Danach kann das Programm die Testfälle automatisch bewerten.
 
@@ -19,57 +19,27 @@ Sonst ist alles gleich, auch der Prompt.
 
 ---
 
-## 1. Was du brauchst
+## Online ausprobieren
 
-- **Python 3.10 oder neuer.** Prüfen mit `python --version` im Terminal.
-- **Einen OpenAI-API-Key.** Den brauchst du nur zum Generieren und Bewerten. Jeder Aufruf
-  kostet Geld. Gespeicherte Ergebnisse ansehen geht auch ohne Key.
-- **Ein Passwort für die App.** Das denkst du dir selbst aus.
+Ohne Installation, direkt im Browser:
 
-## 2. Installieren (nur einmal)
+| App | Link |
+|---|---|
+| **Testcase Generator** | <https://testcase-generator-na.streamlit.app/> |
+| **UMS** (Beispielanwendung) | <https://umstheapp.streamlit.app/> |
 
-Öffne ein Terminal im Projektordner und tippe:
-
-```bash
-pip install -r requirements.txt
-```
-
-## 3. Key und Passwort eintragen (nur einmal)
-
-**API-Key:** Lege im Projektordner eine Datei `.env` an mit diesem Inhalt:
-
-```
-OPENAI_API_KEY=sk-dein-key
-```
-
-**Passwort:** Lege im Projektordner einen Ordner `.streamlit` an und darin eine Datei
-`secrets.toml` mit diesem Inhalt:
-
-```toml
-APP_PASSWORD = "dein-passwort"
-```
-
-> **Achtung:** Das Passwort gehört **nicht** in die `.env`. Dort wird es beim Login nicht
-> gefunden, und du kommst nicht rein.
-
-Statt der Dateien gehen auch Umgebungsvariablen mit denselben Namen.
-
-## 4. Starten
-
-```bash
-streamlit run app.py
-```
-
-Der Browser öffnet sich von selbst, meistens unter <http://localhost:8501>. Gib dein Passwort
-ein und klicke auf **Sign in**.
-
-Beenden: im Terminal **Strg + C** drücken.
+- Der **Testcase Generator** ist das Programm dieser Arbeit. Er ist mit einem Passwort
+  geschützt. Das Passwort gibt es bei der Verfasserin.
+- **UMS** ist die fiktive Anwendung, für die die Testfälle geschrieben werden. Sie dient nur
+  zur Veranschaulichung und wird in der Arbeit nicht bewertet.
+- Wurde eine App länger nicht benutzt, schläft sie. Dann auf
+  **„Yes, get this app back up!“** klicken und etwa eine Minute warten.
 
 ---
 
-## 5. So benutzt du die App
+## 1. So benutzt man die App
 
-Die Oberfläche ist auf Englisch. Nach dem Login siehst du oben den Generator. Darunter liegen
+Die Oberfläche ist auf Englisch. Nach dem Login sieht man oben den Generator. Darunter liegen
 zwei eingeklappte Bereiche. Ein Klick auf den Titel klappt sie auf.
 
 ### Oben: der Generator (eine eigene Userstory)
@@ -86,7 +56,7 @@ zwei eingeklappte Bereiche. Ein Klick auf den Titel klappt sie auf.
 
 ### Single User Story Export (eine Userstory aus der Datei)
 
-Hier musst du nichts abtippen. Die App holt die Userstory aus `data/bulk_userstories.json`.
+Hier muss man nichts abtippen. Die App holt die Userstory aus `data/bulk_userstories.json`.
 
 1. Nummer eintragen, z. B. `1` oder `US-1`.
 2. Variante wählen: mit oder ohne UI-Kontext.
@@ -108,20 +78,20 @@ Damit laufen **alle** Userstories auf einmal durch, jeweils ohne und mit UI-Kont
 
 Gut zu wissen:
 
-- Der Lauf geht weiter, auch wenn du die Seite schließt.
-- Wird er abgebrochen, klickst du einfach noch einmal auf **Run / resume bulk evaluation**.
+- Der Lauf geht weiter, auch wenn die Seite geschlossen wird.
+- Wird er abgebrochen, einfach noch einmal auf **Run / resume bulk evaluation** klicken.
   Er macht dort weiter, wo er war. Schon Bezahltes wird **nicht** noch einmal bezahlt.
-- Am Ende siehst du die Durchschnittswerte beider Varianten. Unter **Bulk Run Details**
-  kannst du jeden einzelnen Durchlauf ansehen und als PDF herunterladen.
+- Am Ende erscheinen die Durchschnittswerte beider Varianten. Unter **Bulk Run Details**
+  lässt sich jeder einzelne Durchlauf ansehen und als PDF herunterladen.
 - Die Ergebnisse gibt es auch als CSV-Datei zum Download.
 
-**Sicherung:** Der Zwischenstand liegt im Ordner `.bulk_checkpoints/`. Lade ihn ab und zu mit
-**Download checkpoint (current state)** herunter. Läuft die App auf einem Server, kann dieser
-Ordner bei einem Neustart verloren gehen.
+**Sicherung:** Der Zwischenstand liegt im Ordner `.bulk_checkpoints/`. Er sollte ab und zu
+mit **Download checkpoint (current state)** heruntergeladen werden. Läuft die App auf einem
+Server, kann dieser Ordner bei einem Neustart verloren gehen.
 
 ### Gespeicherte Ergebnisse ansehen (kostenlos)
 
-Hast du eine Checkpoint-Datei, z. B. aus dem Experiment der Arbeit:
+Mit einer Checkpoint-Datei, z. B. aus dem Experiment der Arbeit:
 
 1. **Bulk Evaluation** aufklappen.
 2. Datei bei **Upload existing bulk checkpoint / runs JSON** hochladen.
@@ -134,7 +104,7 @@ Hast du eine Checkpoint-Datei, z. B. aus dem Experiment der Arbeit:
 
 ---
 
-## 6. Was die vier Zahlen bedeuten
+## 2. Was die vier Zahlen bedeuten
 
 | Metrik | Frage in einfachen Worten | Für welche Variante? |
 |---|---|---|
@@ -154,22 +124,23 @@ UI-Kontext mittelt er 2 Metriken, mit UI-Kontext 4.
 
 ---
 
-## 7. Häufige Probleme
+## 3. Häufige Probleme
 
 | Problem | Lösung |
 |---|---|
-| Login klappt nicht („Wrong password“) | Das Passwort steht nicht in `.streamlit/secrets.toml` (siehe Schritt 3). In der `.env` funktioniert es nicht. |
-| Fehler „OpenAI client not initialized“ | Der API-Key fehlt. `.env` prüfen (siehe Schritt 3). |
+| Login klappt nicht („Wrong password“) | Online: Passwort bei der Verfasserin erfragen. Selbst gestartet: Das Passwort muss in `.streamlit/secrets.toml` stehen, nicht in der `.env` (siehe Abschnitt 6). |
+| Fehler „OpenAI client not initialized“ | Der API-Key fehlt. `.env` prüfen (siehe Abschnitt 6). |
 | Export-Knöpfe sind grau | Userstory **und** Akzeptanzkriterien ausfüllen. |
 | **Evaluate current output** ist grau | Erst generieren und eine User Story ID eintragen. |
 | **Run / resume bulk evaluation** ist grau | Der API-Key fehlt, oder die Userstory-Datei ist leer oder fehlerhaft. |
 | Navigations-Metriken fehlen | Ohne UI-Kontext generiert, oder die ID gehört nicht zu `US-1` bis `US-25`. |
 | Bulk-Ergebnisse nach einem Server-Neustart weg | Gesicherten Checkpoint hochladen und **Restore to continue the bulk run** klicken. |
+| App zeigt „Zzzz“ oder schläft | Auf **„Yes, get this app back up!“** klicken und kurz warten. |
 | Änderungen am Code erscheinen nicht | App mit Strg + C beenden und neu starten. |
 
 ---
 
-## 8. Was liegt wo?
+## 4. Was liegt wo?
 
 ```
 app.py                        Startet die App
@@ -193,7 +164,7 @@ testcase_generator/
 tests/                        Automatische Tests
 ```
 
-## 9. Wo man was ändert
+## 5. Wo man was ändert
 
 - **Anweisungen an die KI:** die zwei Dateien in `prompts/`
 - **Modelle und Einstellungen:** `testcase_generator/config.py`
@@ -201,7 +172,7 @@ tests/                        Automatische Tests
 
 Wichtig: Nach einer Änderung passt ein alter Zwischenstand oft nicht mehr.
 
-| Was du änderst | Was beim nächsten Bulk-Lauf passiert |
+| Was geändert wird | Was beim nächsten Bulk-Lauf passiert |
 |---|---|
 | Userstories, Anzahl der Wiederholungen, UI-Kontext, Generator-Prompt oder Generator-Einstellungen | Alles wird neu generiert (neuer Checkpoint) |
 | Judge-Prompt, Judge-Modell, Reasoning-Einstellung des Judge oder `JUDGE_VERSION` | Testfälle bleiben, nur die Bewertung wird neu gemacht |
@@ -209,7 +180,46 @@ Wichtig: Nach einer Änderung passt ein alter Zwischenstand oft nicht mehr.
 
 ---
 
-## 10. Für Fortgeschrittene
+## 6. Selbst starten (optional)
+
+Nur nötig, wenn man die App auf dem eigenen Rechner laufen lassen will, z. B. weil der
+Online-Link nicht mehr erreichbar ist.
+
+Man braucht Python 3.10 oder neuer und einen eigenen OpenAI-API-Key. Jeder Aufruf kostet Geld.
+
+1. Im Projektordner ein Terminal öffnen und installieren:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. Im Projektordner eine Datei `.env` anlegen:
+
+   ```
+   OPENAI_API_KEY=sk-eigener-key
+   ```
+
+3. Im Projektordner einen Ordner `.streamlit` anlegen und darin eine Datei `secrets.toml`:
+
+   ```toml
+   APP_PASSWORD = "eigenes-passwort"
+   ```
+
+   > **Achtung:** Das Passwort gehört **nicht** in die `.env`. Dort wird es beim Login nicht
+   > gefunden, und man kommt nicht rein.
+
+4. Starten:
+
+   ```bash
+   streamlit run app.py
+   ```
+
+   Der Browser öffnet sich von selbst, meistens unter <http://localhost:8501>.
+   Beenden: im Terminal **Strg + C** drücken.
+
+---
+
+## 7. Für Fortgeschrittene
 
 ### Wie die Metriken genau rechnen
 
