@@ -45,15 +45,49 @@ zwei eingeklappte Bereiche. Ein Klick auf den Titel klappt sie auf.
 ### Oben: der Generator (eine eigene Userstory)
 
 1. **User Story ID** eintragen, z. B. `US-4`. Das ist optional, aber nötig, wenn eine Bewertung des Outputs durch das Tool gewünscht ist.
-   Eine Bewertung des Outputs ist nur bei den Userstories aus der Arbeit möglich, 
-3. **User Story** eintragen.
-4. **Acceptance Criteria** eintragen: **ein Kriterium pro Zeile**.
-5. Auf **Export without UI context** oder **Export with UI context** klicken.
+   Eine vollständige Bewertung des Outputs ist nur bei den Userstories aus der Arbeit möglich,
+   weil nur für sie in `data/navigation_targets.json` festgelegt ist, welchen Weg und welche
+   Zielstellen die Testfälle erreichen müssen. Bei anderen Userstories berechnet die App nur
+   AC Coverage und Role Coverage. Für eigene Userstories eine ID ohne Zahl verwenden
+   (z. B. `DEMO`), denn aus einer Zahl macht die App eine US-Nummer (aus `DEMO-1` wird `US-1`).
+2. **User Story** eintragen.
+3. **Acceptance Criteria** eintragen: **ein Kriterium pro Zeile**.
+4. Auf **Export without UI context** oder **Export with UI context** klicken.
    Die Knöpfe sind grau, solange Userstory oder Kriterien fehlen.
-6. Mit **Download PDF** die Testfälle als PDF herunterladen.
-7. Optional: Mit **Evaluate current output** die Testfälle bewerten.
+5. Mit **Download PDF** die Testfälle als PDF herunterladen.
+6. Optional: Mit **Evaluate current output** die Testfälle bewerten.
    Dafür braucht man eine ID. Die Navigations-Metriken gibt es nur für die 25 Userstories
    aus der Arbeit (`US-1` bis `US-25`).
+
+#### Beispiel zum Ausprobieren
+
+Diese kurze Userstory kann man direkt in die drei Felder kopieren. Sie stammt nicht aus der
+Arbeit, passt aber zur Beispielanwendung UMS.
+
+**User Story ID**
+
+```
+DEMO
+```
+
+**User Story**
+
+```
+As a Manager I want to search for a Team Meeting by its title so that I can find it quickly
+```
+
+**Acceptance Criteria** (ein Kriterium pro Zeile)
+
+```
+the TM dashboard has a search bar and a search button
+after entering a title and clicking the search button, only Team Meetings with a matching title are shown
+after clicking the reset button, all Team Meetings are shown again
+```
+
+Danach auf **Export with UI context** klicken und anschließend auf **Evaluate current output**.
+Weil die Story nicht aus der Arbeit stammt, berechnet die App nur AC Coverage und
+Role Coverage. Bei den beiden Navigations-Metriken erscheint ein Hinweis, dass es für diese ID
+keine Navigationsziele gibt.
 
 ### Single User Story Export (eine Userstory aus der Datei)
 
@@ -92,7 +126,7 @@ Server, kann dieser Ordner bei einem Neustart verloren gehen.
 
 ### Gespeicherte Ergebnisse ansehen (kostenlos)
 
-Mit einer Checkpoint-Datei, z. B. aus dem Experiment der Arbeit:
+Mit einer Checkpoint-Datei, z. B. `results/experiment_checkpoint.json` aus dem Experiment der Arbeit:
 
 1. **Bulk Evaluation** aufklappen.
 2. Datei bei **Upload existing bulk checkpoint / runs JSON** hochladen.
@@ -125,12 +159,39 @@ UI-Kontext mittelt er 2 Metriken, mit UI-Kontext 4.
 
 ---
 
-## 3. Häufige Probleme
+## 3. Ergebnisse der Arbeit (Ordner `results/`)
+
+Im Ordner `results/` liegen die Rohdaten des Experiments aus der Arbeit.
+
+| Datei | Inhalt |
+|---|---|
+| `experiment_checkpoint.json` | Der vollständige Experiment-Lauf: alle 250 Generierungen (25 Userstories × 2 Varianten × 5 Wiederholungen) mit den unveränderten Antworten der KI und alle 2.410 Judge-Urteile mit Begründung. Daraus stammen die Ergebnisse in Kapitel 7 und Anhang D. |
+| `human_review_ratings.csv` | Die 142 Urteile des menschlichen Prüfers aus der Nachbewertung (Kapitel 7.7), so wie er sie abgegeben hat. Er hat bewertet, ohne das Urteil des Judge zu kennen. |
+| `human_review_comparison.csv` | Dieselben 142 Fälle mit Userstory, Variante, Durchlauf, Akzeptanzkriterium, Urteil und Begründung des Judge sowie dem Urteil des Prüfers nebeneinander. Daraus stammt Tabelle 6. |
+
+**Ergebnisse ansehen, ohne etwas zu bezahlen:** `experiment_checkpoint.json` in der App unter
+**Bulk Evaluation** hochladen und **Show saved results (NO API CALLS)** klicken (siehe
+Abschnitt 1). Die App zeigt dann die Zahlen aus der Arbeit.
+
+**Zur Nachbewertung:**
+
+- Die Stichprobe umfasst alle 71 Urteile, in denen der Judge ein Kriterium als
+  „nicht abgedeckt“ bewertet hat, und 71 zufällig ausgewählte „abgedeckt“-Urteile.
+- Die Fälle sind mit `K001` bis `K142` nummeriert. Über diese Nummer gehören die beiden
+  CSV-Dateien zusammen.
+- In `human_review_ratings.csv` stehen die Urteile auf Englisch (`covered` / `not covered`),
+  in `human_review_comparison.csv` auf Deutsch (`abgedeckt` / `nicht abgedeckt`).
+- Der Prüfer hat einen Masterabschluss in Informatik und rund zwei Jahre Berufserfahrung im
+  Software Testing. Seine Urteile wurden am 28.10.2026 exportiert.
+
+---
+
+## 4. Häufige Probleme
 
 | Problem | Lösung |
 |---|---|
-| Login klappt nicht („Wrong password“) | Online: Passwort bei der Verfasserin erfragen. Selbst gestartet: Das Passwort muss in `.streamlit/secrets.toml` stehen, nicht in der `.env` (siehe Abschnitt 6). |
-| Fehler „OpenAI client not initialized“ | Der API-Key fehlt. `.env` prüfen (siehe Abschnitt 6). |
+| Login klappt nicht („Wrong password“) | Online: Das Passwort steht in der Bachelorarbeit auf Seite 60. Selbst gestartet: Das Passwort muss in `.streamlit/secrets.toml` stehen, nicht in der `.env` (siehe Abschnitt 7). |
+| Fehler „OpenAI client not initialized“ | Der API-Key fehlt. `.env` prüfen (siehe Abschnitt 7). |
 | Export-Knöpfe sind grau | Userstory **und** Akzeptanzkriterien ausfüllen. |
 | **Evaluate current output** ist grau | Erst generieren und eine User Story ID eintragen. |
 | **Run / resume bulk evaluation** ist grau | Der API-Key fehlt, oder die Userstory-Datei ist leer oder fehlerhaft. |
@@ -141,7 +202,7 @@ UI-Kontext mittelt er 2 Metriken, mit UI-Kontext 4.
 
 ---
 
-## 4. Was liegt wo?
+## 5. Was liegt wo?
 
 ```
 app.py                        Startet die App
@@ -162,10 +223,14 @@ testcase_generator/
   bulk_jobs.py                Bulk-Lauf im Hintergrund
   pdf_report.py               PDF erstellen
   ui/                         Die Bereiche der Oberfläche
+results/
+  experiment_checkpoint.json  Experiment der Arbeit: alle Generierungen und Judge-Urteile
+  human_review_ratings.csv    Urteile des menschlichen Prüfers (Nachbewertung)
+  human_review_comparison.csv Urteile von Judge und Prüfer nebeneinander
 tests/                        Automatische Tests
 ```
 
-## 5. Wo man was ändert
+## 6. Wo man was ändert
 
 - **Anweisungen an die KI:** die zwei Dateien in `prompts/`
 - **Modelle und Einstellungen:** `testcase_generator/config.py`
@@ -181,7 +246,7 @@ Wichtig: Nach einer Änderung passt ein alter Zwischenstand oft nicht mehr.
 
 ---
 
-## 6. Selbst starten (optional)
+## 7. Selbst starten (optional)
 
 Nur nötig, wenn man die App auf dem eigenen Rechner laufen lassen will, z. B. weil der
 Online-Link nicht mehr erreichbar ist.
@@ -220,7 +285,7 @@ Man braucht Python 3.10 oder neuer und einen eigenen OpenAI-API-Key. Jeder Aufru
 
 ---
 
-## 7. Für Fortgeschrittene
+## 8. Für Fortgeschrittene
 
 ### Wie die Metriken genau rechnen
 
