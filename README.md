@@ -187,7 +187,8 @@ Abschnitt 1). Die App zeigt dann die Zahlen aus der Arbeit.
 
 | Problem | Lösung |
 |---|---|
-| Login klappt nicht („Wrong password“) | Online: Das Passwort steht in der Bachelorarbeit auf Seite 60. Selbst gestartet: Das Passwort muss in `.streamlit/secrets.toml` stehen, nicht in der `.env` (siehe Abschnitt 7). |
+| Login klappt nicht („Wrong password“) | Online: Das Passwort steht in der Bachelorarbeit auf Seite 60.
+Selbst gestartet: Das Passwort muss in `.streamlit/secrets.toml` stehen, nicht in der `.env` (siehe Abschnitt 7). |
 | Fehler „OpenAI client not initialized“ | Der API-Key fehlt. `.env` prüfen (siehe Abschnitt 7). |
 | Export-Knöpfe sind grau | Userstory **und** Akzeptanzkriterien ausfüllen. |
 | **Evaluate current output** ist grau | Erst generieren und eine User Story ID eintragen. |
