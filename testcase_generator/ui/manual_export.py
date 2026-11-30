@@ -1,4 +1,4 @@
-"""Section 1: generate test cases for a user story typed into the page."""
+"""Abschnitt 1: Userstory eintippen und Testfälle generieren."""
 
 from __future__ import annotations
 
@@ -15,16 +15,18 @@ from .evaluation_view import render_evaluation
 
 
 def render(resources: Resources) -> None:
+    """Zeigt Abschnitt 1: Eingabe, Generieren, Bewerten, PDF."""
     state = st.session_state
     st.markdown('<div class="mock-title">User Story → Testcase Generator</div>', unsafe_allow_html=True)
 
     section_label("User Story ID (optional; required for evaluation, e.g. US-4)")
-    # Accept "4", "us-4" or "US 4" and use the spelling of the data files, "US-4".
+    # ID vereinheitlichen, z. B. 4 zu US-4.
     story_id = normalize_story_id(
         st.text_input("User Story ID", key="us_id_input", label_visibility="collapsed", placeholder="US-4 (optional)")
     )
 
     section_label("User Story")
+    # HTML-Rahmen für das Aussehen (wirkt in Streamlit evtl. nicht).
     st.markdown('<div class="field-single singleline">', unsafe_allow_html=True)
     story = st.text_area(
         "User Story",
@@ -50,18 +52,21 @@ def render(resources: Resources) -> None:
     st.caption(f"Navigation targets loaded: {len(resources.navigation_targets)}")
 
     st.markdown('<div class="export-wrap">', unsafe_allow_html=True)
+    # Knöpfe nur aktiv, wenn alles ausgefüllt ist.
     has_input = bool(story.strip() and ac_blob.strip())
     without_column, with_column, evaluate_column = st.columns(3)
     with without_column:
         clicked_without = st.button("Export without UI context", disabled=not has_input)
     with with_column:
         clicked_with = st.button("Export with UI context", disabled=not has_input)
+    # Bewerten erst nach dem Generieren und mit ID.
     with evaluate_column:
         clicked_evaluate = st.button(
             "Evaluate current output", disabled=not (bool(state.last_cases) and story_id.strip())
         )
     st.markdown("</div>", unsafe_allow_html=True)
 
+    # Generieren, PDF bauen, Ergebnis merken.
     if clicked_without or clicked_with:
         with st.spinner("Generating test cases and building PDF..."):
             generation = generate_test_cases(
@@ -75,9 +80,10 @@ def render(resources: Resources) -> None:
             state.last_variant = config.variant_name(clicked_with)
             state.last_cases = generation.cases
             state.last_evaluation = None
-        # Rebuild the page so that the buttons above reflect the new output.
+        # Seite neu laden, damit die Knöpfe stimmen.
         st.rerun()
 
+    # Bewerten und PDF mit Metriken neu bauen.
     if clicked_evaluate and state.last_cases:
         state.last_evaluation = evaluate_test_cases(
             resources,
@@ -96,6 +102,7 @@ def render(resources: Resources) -> None:
             story_id=story_id.strip(),
         )
 
+    # Aktuellen Stand anzeigen.
     if state.last_variant:
         st.info(f"Generated with: {state.last_variant}")
     if state.last_open_questions:

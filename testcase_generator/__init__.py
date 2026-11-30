@@ -1,1 +1,1 @@
-"""LLM-based generation and automated evaluation of manual test cases from user stories."""
+"""Generiert Testfälle aus Userstories und bewertet sie automatisch."""

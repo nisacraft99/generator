@@ -31,7 +31,7 @@ class Resources:
 
 
 def load_json(path: Path, default: Any) -> Any:
-   """Liest eine JSON-Datei. Bei einem Fehler kommt der Standardwert zurück"""
+    """Liest eine JSON-Datei. Bei einem Fehler kommt der Standardwert zurück"""
     try:
         with open(path, encoding="utf-8") as handle:
             return json.load(handle)
@@ -62,7 +62,7 @@ def create_client() -> Any:
 
 
 def load_resources() -> Resources:
- """Lädt alle Ressourcen beim Start der App"""
+    """Lädt alle Ressourcen beim Start der App"""
     targets = load_json(config.NAVIGATION_TARGETS_PATH, {})
     return Resources(
         client=create_client(),

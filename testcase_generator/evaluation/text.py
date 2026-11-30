@@ -1,4 +1,4 @@
-"""Text helpers shared by the rule-based metrics."""
+"""Hilfsfunktionen für Textvergleiche."""
 
 from __future__ import annotations
 
@@ -7,15 +7,17 @@ from typing import Any
 
 
 def normalize_text(text: str) -> str:
-    """Lowercase, unify quotes and reduce everything else to single-spaced words."""
+    """Macht Text vergleichbar: klein geschrieben, ohne Satzzeichen."""
     text = (text or "").lower()
+    # Anführungszeichen vereinheitlichen.
     text = text.replace("„", '"').replace("“", '"').replace("’", "'")
+    # Alles außer Buchstaben, Zahlen, / und - durch Leerzeichen ersetzen.
     text = re.sub(r"[^a-z0-9äöüß/\-\s]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
 def case_text(test_case: dict[str, Any]) -> str:
-    """Normalized title, type, steps and expected results of one test case."""
+    """Fügt den ganzen Testfall zu einem Text zusammen."""
     parts = [str(test_case.get("title", "")), str(test_case.get("type", ""))]
     for key in ("navigation_steps", "steps_only", "steps"):
         for step in test_case.get(key, []) or []:
@@ -28,4 +30,5 @@ def case_text(test_case: dict[str, Any]) -> str:
 
 
 def acceptance_criteria_lines(ac_blob: str) -> list[str]:
+    """Teilt die Kriterien in eine Liste, eins pro Zeile."""
     return [line.strip() for line in ac_blob.splitlines() if line.strip()]

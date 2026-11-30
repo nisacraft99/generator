@@ -9,7 +9,7 @@ from typing import Any
 
 
 def load_user_stories(source: Any) -> list[dict[str, Any]]:
-      """Lädt die Userstories aus einer JSON-Datei und prüft sie"""
+    """Lädt die Userstories aus einer JSON-Datei und prüft sie"""
     try:
         if isinstance(source, (str, Path)):         # Dateipfad oder schon geöffnete Datei
             with open(source, encoding="utf-8") as handle:
@@ -31,7 +31,7 @@ def load_user_stories(source: Any) -> list[dict[str, Any]]:
         story = str(entry.get("story", "")).strip()
         criteria = entry.get("acceptance_criteria", [])
 
-            # Pflichtfelder prüfen
+        # Pflichtfelder prüfen
         if not story_id:
             raise ValueError(f"Entry {index} is missing 'id'.")
         if not story:

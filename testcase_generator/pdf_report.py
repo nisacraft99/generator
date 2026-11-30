@@ -1,4 +1,4 @@
-"""PDF export of a generated test design."""
+"""Erstellt das PDF mit den Testfällen."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from reportlab.platypus import ListFlowable, ListItem, Paragraph, SimpleDocTempl
 from .evaluation.text import acceptance_criteria_lines
 from .generation import clean_open_questions
 
+# Aussehen der Tabellen.
 _TABLE_STYLE = TableStyle(
     [
         ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
@@ -23,13 +24,14 @@ _TABLE_STYLE = TableStyle(
 
 
 def _table(rows: list[list[Any]], column_widths: list[int]) -> Table:
+    """Erstellt eine Tabelle im einheitlichen Stil."""
     table = Table(rows, colWidths=column_widths)
     table.setStyle(_TABLE_STYLE)
     return table
 
 
 def _fraction(section: dict[str, Any], pct_key: str, count_key: str, total_key: str) -> str:
-    """Format a metric as ``covered/total (pct%)``, or ``N/A`` if it was not computed."""
+    """Schreibt eine Metrik als 3/4 (75%) oder N/A."""
     if section.get(pct_key) is None:
         return "N/A"
     return f"{section[count_key]}/{section[total_key]} ({section[pct_key]}%)"
@@ -43,10 +45,12 @@ def build_pdf(
     evaluation: dict[str, Any] | None = None,
     story_id: str = "",
 ) -> bytes:
-    """Render user story, optional metrics, open questions and all test cases as a PDF."""
+    """Erstellt das PDF mit Userstory, Kriterien, Metriken und Testfällen."""
+    # PDF im Speicher erzeugen, Format A4.
     buffer = io.BytesIO()
     document = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=40, bottomMargin=36)
 
+    # Schriftarten und -größen.
     styles = getSampleStyleSheet()
     title = ParagraphStyle("t", parent=styles["Title"], fontSize=22)
     heading = ParagraphStyle("h", parent=styles["Heading2"], fontSize=14)
@@ -54,12 +58,14 @@ def build_pdf(
     cell = ParagraphStyle("cell", parent=styles["Normal"], fontSize=10, leading=13, wordWrap="CJK")
 
     def bullet_list(items: list[str]) -> ListFlowable:
+        """Erstellt eine Aufzählung."""
         return ListFlowable(
             [ListItem(Paragraph(item, body), leftIndent=6) for item in items],
             bulletType="bullet",
             leftPadding=12,
         )
 
+    # Kopf: Titel, ID, Story, Kriterien.
     flow: list[Any] = [Paragraph("User Story to Testcase Generator", title), Spacer(1, 10)]
 
     flow += [Paragraph("<b>User Story ID</b>", heading), Paragraph(story_id.strip() or "—", body), Spacer(1, 8)]
@@ -70,6 +76,7 @@ def build_pdf(
     flow.append(bullet_list(criteria) if criteria else Paragraph("—", body))
     flow.append(Spacer(1, 12))
 
+    # Metriken nur, wenn bewertet wurde.
     if evaluation:
         metric_rows = [
             ["Metric", "Value"],
@@ -94,17 +101,20 @@ def build_pdf(
             Spacer(1, 12),
         ]
 
+    # Keine Testfälle: hier fertig.
     if not cases:
         flow.append(Paragraph("<b>No test cases were generated.</b>", styles["Normal"]))
         document.build(flow)
         return buffer.getvalue()
 
     flow += [Paragraph("<b>Generated Test Design</b>", heading), Spacer(1, 6)]
+    # Übersicht aller Testfälle.
     overview = [["ID", "Title", "Priority", "Type"]]
     for case in cases:
         overview.append([Paragraph(case.get(field, "") or "", cell) for field in ("id", "title", "priority", "type")])
     flow += [_table(overview, [50, 300, 70, 70]), Spacer(1, 12)]
 
+    # Eine Tabelle pro Testfall mit allen Schritten.
     for case in cases:
         flow.append(Paragraph(f"<b>{case.get('id', '')}</b> — {case.get('title', '')}", styles["Heading3"]))
         step_rows = [[Paragraph(label, styles["Heading5"]) for label in ("Step", "Action", "Expected Result")]]

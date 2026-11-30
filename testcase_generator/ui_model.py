@@ -14,12 +14,12 @@ class UiContext:
         nodes = self.raw.get("nodes", []) or []
         relationships = self.raw.get("relationships", []) or []
 
-       # Nur gültige Einträge übernehmen und Nachschlage-Listen bauen
+        # Nur gültige Einträge übernehmen und Nachschlage-Listen bauen
         self.nodes = [node for node in nodes if isinstance(node, dict) and node.get("id")]
         self.node_ids = {str(node.get("id")) for node in self.nodes}
         self.node_names = {str(node.get("id")): str(node.get("name", "")) for node in self.nodes}
         self.relationships = [rel for rel in relationships if isinstance(rel, dict) and rel.get("to")]
 
     def name_of(self, node_id: str) -> str:
- """Gibt den lesbaren Namen zu einer ID zurück"""
+        """Gibt den lesbaren Namen zu einer ID zurück"""
         return self.node_names.get(node_id, node_id)

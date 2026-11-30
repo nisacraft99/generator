@@ -1,4 +1,4 @@
-"""Test case generation with the LLM and parsing of its JSON answer."""
+"""Erzeugt Testfälle mit dem KI-Modell und liest die Antwort aus."""
 
 from __future__ import annotations
 
@@ -12,8 +12,7 @@ from typing import Any
 from . import config
 from .resources import digest, load_prompt
 
-# Technical failures are reported through the open-questions list. The bulk run
-# recognises them by these texts and never scores them as test quality.
+# Feste Fehlertexte. Daran erkennt der Bulk-Lauf technische Fehler.
 CLIENT_MISSING = "OpenAI client not initialized (missing OPENAI_API_KEY or openai package)."
 INVALID_JSON = "Model response was not valid JSON."
 CALL_FAILED_PREFIX = "OpenAI call failed:"
@@ -21,11 +20,7 @@ CALL_FAILED_PREFIX = "OpenAI call failed:"
 
 @dataclass
 class Generation:
-    """Result of one generation call.
-
-    ``record`` documents the call for the experiment log: time, model and
-    settings requested, the model that answered, token usage and the raw answer.
-    """
+    """Ergebnis einer Generierung: Testfälle, offene Fragen, Protokoll."""
 
     cases: list[dict[str, Any]]
     open_questions: list[str]
@@ -33,16 +28,18 @@ class Generation:
 
 
 def _first_json_object(text: str) -> str | None:
-    """Return the first balanced ``{...}`` block, ignoring braces inside strings."""
+    """Sucht den ersten vollständigen {...}-Block im Text."""
     start = text.find("{")
     if start < 0:
         return None
 
+    # Zähler für offene Klammern und ob wir gerade in einem Text sind.
     depth = 0
     in_string = False
     escaped = False
     for index in range(start, len(text)):
         char = text[index]
+        # Klammern in Texten werden nicht gezählt.
         if in_string:
             if escaped:
                 escaped = False
@@ -56,6 +53,7 @@ def _first_json_object(text: str) -> str | None:
             in_string = True
         elif char == "{":
             depth += 1
+        # Alle Klammern geschlossen: Block gefunden.
         elif char == "}":
             depth -= 1
             if depth == 0:
@@ -64,23 +62,22 @@ def _first_json_object(text: str) -> str | None:
 
 
 def parse_model_json(text: str) -> dict[str, Any]:
-    """Parse the model answer, repairing common formatting slips locally.
-
-    Tried in order: strict JSON, JSON without trailing commas, and a Python
-    literal (single quotes, True/None). Code fences and text around the JSON
-    object are ignored. If nothing parses, the result carries INVALID_JSON.
-    """
+    """Liest die Antwort des Modells als JSON und repariert kleine Fehler."""
     text = (text or "").strip()
+    # Markdown-Rahmen (```) entfernen.
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S | re.I).strip()
 
+    # Erst den ganzen Text, dann nur den {...}-Block ausprobieren.
     candidates = [text]
     balanced = _first_json_object(text)
     if balanced and balanced != text:
         candidates.append(balanced)
 
     for candidate in candidates:
+        # Überflüssige Kommas vor } oder ] entfernen.
         without_trailing_commas = re.sub(r",\s*([}\]])", r"\1", candidate)
+        # Drei Leseversuche nacheinander.
         for parse, source in (
             (json.loads, candidate),
             (json.loads, without_trailing_commas),
@@ -90,6 +87,7 @@ def parse_model_json(text: str) -> dict[str, Any]:
                 data = parse(source)
             except Exception:
                 continue
+            # Nur ein Dict zählt als Erfolg.
             if isinstance(data, dict):
                 return data
 
@@ -97,6 +95,7 @@ def parse_model_json(text: str) -> dict[str, Any]:
 
 
 def _normalize_step(step: Any) -> dict[str, Any]:
+    """Bringt einen Testschritt in eine feste Form."""
     if isinstance(step, dict):
         return {
             "step": (step.get("step", "") or "").strip(),
@@ -107,16 +106,14 @@ def _normalize_step(step: Any) -> dict[str, Any]:
 
 
 def _is_blank(step: dict[str, Any]) -> bool:
+    """Prüft, ob ein Schritt leer ist."""
     return (step.get("step") or "").strip() in {"", "—"} and (step.get("expected") or "").strip() in {"", "—"}
 
 
 def _normalize_test_case(raw: dict[str, Any]) -> dict[str, Any]:
-    """Bring a test case into the internal shape.
-
-    ``steps`` holds navigation steps followed by test steps, as shown to the
-    tester and the judge; the two original lists are kept alongside it.
-    """
+    """Bringt einen Testfall in eine feste Form."""
     navigation_steps = [_normalize_step(step) for step in (raw.get("navigation_steps", []) or [])]
+    # Achtung: steps vom Modell heißt hier steps_only.
     test_steps = [_normalize_step(step) for step in (raw.get("steps", []) or [])]
     return {
         "id": (raw.get("id", "") or "").strip(),
@@ -130,10 +127,7 @@ def _normalize_test_case(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def clean_open_questions(open_questions: list[Any]) -> list[str]:
-    """Render every open question as text.
-
-    The model sometimes returns ``{"question": "..."}`` instead of a string.
-    """
+    """Macht aus jeder offenen Frage einen Text."""
     cleaned = []
     for question in open_questions:
         if isinstance(question, dict) and isinstance(question.get("question"), str):
@@ -148,6 +142,8 @@ def clean_open_questions(open_questions: list[Any]) -> list[str]:
 
 
 def _call_record(prompt: str, with_ui_context: bool, response: Any = None, error: str | None = None) -> dict[str, Any]:
+    # Sicher auslesen, auch wenn keine Antwort da ist.
+    """Protokolliert einen Modellaufruf (Zeit, Modell, Antwort)."""
     usage = getattr(response, "usage", None)
     try:
         raw_response = response.choices[0].message.content
@@ -160,6 +156,7 @@ def _call_record(prompt: str, with_ui_context: bool, response: Any = None, error
         "temperature": config.GENERATOR_TEMPERATURE,
         "prompt_sha256": digest(prompt),
         "with_ui_context": with_ui_context,
+        # Welches Modell geantwortet hat und wie viele Tokens verbraucht wurden.
         "response_model": getattr(response, "model", None),
         "system_fingerprint": getattr(response, "system_fingerprint", None),
         "usage": {name: getattr(usage, name, None) for name in ("prompt_tokens", "completion_tokens", "total_tokens")}
@@ -176,23 +173,22 @@ def generate_test_cases(
     ac_blob: str,
     ui_context: dict[str, Any] | None = None,
 ) -> Generation:
-    """Generate test cases for one user story.
-
-    Both variants use the same system prompt. Passing ``ui_context`` adds the UI
-    description to the model input; that is the only difference between them.
-    A technical failure is returned as an entry in ``open_questions``.
-    """
+    """Erzeugt Testfälle für eine Userstory, mit oder ohne UI-Kontext."""
     prompt = load_prompt(config.GENERATOR_PROMPT_PATH)
+    # Mit UI-Kontext, wenn einer übergeben wurde.
     with_ui_context = ui_context is not None
 
     def failed(message: str, response: Any = None) -> Generation:
+        """Baut ein leeres Ergebnis mit Fehlermeldung."""
         return Generation([], [message], _call_record(prompt, with_ui_context, response, error=message))
 
+    # Ohne Zugang oder Story gar nicht erst fragen.
     if not client:
         return failed(CLIENT_MISSING)
     if not story.strip():
         return failed("User story is empty.")
 
+    # Daten für das Modell: Story, Kriterien, ggf. UI-Kontext.
     payload: dict[str, Any] = {
         "story": story.strip(),
         "acceptance_criteria": [line.strip() for line in ac_blob.splitlines() if line.strip()],
@@ -202,6 +198,7 @@ def generate_test_cases(
 
     response = None
     try:
+        # Modell aufrufen und JSON als Antwort verlangen.
         response = client.chat.completions.create(
             model=config.GENERATOR_MODEL,
             reasoning_effort=config.GENERATOR_REASONING_EFFORT,
@@ -215,16 +212,14 @@ def generate_test_cases(
         data = parse_model_json(response.choices[0].message.content)
         cases = [_normalize_test_case(raw) for raw in (data.get("test_cases", []) or [])]
         open_questions = clean_open_questions(data.get("open_questions", []) or [])
+    # Jeder Fehler wird als Fehler-Ergebnis zurückgegeben.
     except Exception as error:
         return failed(f"{CALL_FAILED_PREFIX} {error}", response)
     return Generation(cases, open_questions, _call_record(prompt, with_ui_context, response))
 
 
 def generation_failure(open_questions: list[Any]) -> str:
-    """Return the technical failure reported by a generation, or an empty string.
-
-    An empty but valid test case list is a model output, not a technical failure.
-    """
+    """Gibt einen technischen Fehler zurück, sonst einen leeren Text."""
     for note in (str(question).strip() for question in (open_questions or [])):
         lowered = note.lower()
         if lowered.startswith(CALL_FAILED_PREFIX.lower()):

@@ -47,7 +47,8 @@ CHECKPOINT_VERSION = 1
 # Die drei Benuzerollen im System
 ROLES = ("director", "manager", "agent")
 
-# Schlüsselwörter, an denen Testfälle ohne Modulzugriff erkannt werden. Diese werden bei der Navigation Path Correctness übersprungen
+# Schlüsselwörter, an denen Testfälle ohne Modulzugriff erkannt werden.
+# Diese werden bei der Navigation Path Correctness übersprungen
 NO_ACCESS_ROLES = ("manager", "agent")
 NO_ACCESS_AREA_WORDS = (
     "module",

@@ -1,9 +1,4 @@
-"""Role Coverage: are all roles named in the user story used in a login step?
-
-A role counts as required when the story or its acceptance criteria name it as
-an actor or in a permission rule. It counts as covered when at least one
-generated step explicitly logs in with that role.
-"""
+"""Role Coverage: Wird jede geforderte Rolle in einem Login-Schritt benutzt?"""
 
 from __future__ import annotations
 
@@ -15,14 +10,11 @@ from .text import normalize_text
 
 
 def required_roles(story: str, ac_blob: str) -> list[str]:
-    """Roles named as actor or in a permission rule.
-
-    Module names such as "Strategic Meeting" or "Team Meeting" do not match,
-    because every pattern requires actor or permission wording around the role.
-    """
+    """Findet die Rollen, die die Userstory fordert."""
     text = normalize_text(story + " " + ac_blob)
     found = set()
     for role in ROLES:
+        # Suchmuster wie as a manager oder only a director.
         patterns = [
             rf"\bas\s+(?:a|an)?\s*{role}\b",
             rf"\buser\s+with\s+the\s+role\s+{role}\b",
@@ -41,17 +33,14 @@ def required_roles(story: str, ac_blob: str) -> list[str]:
 
 
 def step_logs_in_as(step_text: str, role: str) -> bool:
-    """True if this single step logs in with ``role``.
-
-    Wording between the login phrase and the role is allowed ("Log in as the
-    assigned Agent"), but it may not cross another role name first. "Log in as
-    Manager and review data for Agent" therefore counts for Manager only.
-    """
+    """Prüft, ob sich ein Schritt mit dieser Rolle einloggt."""
     text = normalize_text(step_text)
     if not text:
         return False
 
+    # Alle Rollennamen für das Suchmuster.
     any_role = "|".join(re.escape(name) for name in ROLES)
+    # Suchmuster: Log in as ... Rolle, ohne andere Rolle dazwischen.
     pattern = re.compile(
         rf"\b(?:log\s*in|login|logged\s*in|sign\s*in|signed\s*in)\s+"
         rf"(?:as|with)\s+"
@@ -63,7 +52,7 @@ def step_logs_in_as(step_text: str, role: str) -> bool:
 
 
 def generated_roles(cases: list[dict[str, Any]]) -> list[str]:
-    """Roles used in a login step. Only the action text of each step is inspected."""
+    """Sammelt die Rollen, mit denen sich die Testfälle einloggen."""
     found = set()
     for case in cases:
         for step in case.get("steps", []) or []:
@@ -77,6 +66,7 @@ def generated_roles(cases: list[dict[str, Any]]) -> list[str]:
 
 
 def evaluate_role_coverage(story: str, ac_blob: str, cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Berechnet den Anteil der geforderten Rollen, die vorkommen (in %)."""
     required = required_roles(story, ac_blob)
     generated = generated_roles(cases)
     covered = sorted(set(required) & set(generated))

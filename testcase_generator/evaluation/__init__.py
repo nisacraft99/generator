@@ -1,4 +1,4 @@
-"""Automated evaluation of a generated test case set."""
+"""Bewertet generierte Testfälle mit vier Metriken."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from .navigation import (
 )
 from .role_coverage import evaluate_role_coverage
 
+# Nur diese Funktion wird von außen genutzt.
 __all__ = ["evaluate_test_cases"]
 
 
@@ -28,13 +29,8 @@ def evaluate_test_cases(
     judge_state: dict[str, Any] | None = None,
     persist: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
-    """Compute all metrics for one generated output.
-
-    Acceptance Criteria Coverage and Role Coverage are computed for both
-    variants. Target Node Coverage and Navigation Path Correctness need
-    ``ui_node_id`` values and are therefore only computed for outputs generated
-    with UI context.
-    """
+    """Berechnet alle vier Metriken. Die Navigations-Metriken nur mit UI-Kontext."""
+    # Im Bulk-Lauf werden die Judge-Urteile direkt gespeichert.
     ac = evaluate_ac_coverage(resources.client, story, cases, ac_blob, judge_state, persist)
 
     if use_ui_context:

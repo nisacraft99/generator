@@ -1,3 +1,4 @@
+"""Tests für Bulk-Lauf, Checkpoints und Hintergrund-Jobs."""
 import json
 import threading
 
@@ -10,6 +11,7 @@ from testcase_generator import checkpoints, config, experiment
 from testcase_generator.resources import Resources
 from testcase_generator.ui_model import UiContext
 
+# Eine Beispiel-Story mit 2 Kriterien.
 STORIES = [
     {
         "id": "US-1",
@@ -21,13 +23,16 @@ STORIES = [
 ]
 
 
+# Gilt automatisch für alle Tests in dieser Datei.
 @pytest.fixture(autouse=True)
 def checkpoint_dir(tmp_path, monkeypatch):
+    """Checkpoints in einem Test-Ordner speichern."""
     monkeypatch.setattr(config, "CHECKPOINT_DIR", tmp_path)
     return tmp_path
 
 
 def test_bulk_run_evaluates_both_variants(make_resources):
+    """Prüft, dass beide Varianten bewertet werden."""
     client = FakeClient([json.dumps(ANSWER)] * 2)
     result = experiment.run_bulk_evaluation(make_resources(client), STORIES, repetitions=1)
 
@@ -38,6 +43,7 @@ def test_bulk_run_evaluates_both_variants(make_resources):
 
 
 def test_checkpoint_documents_settings_and_every_model_call(make_resources):
+    """Prüft, dass der Checkpoint alles protokolliert."""
     client = FakeClient([json.dumps(ANSWER)] * 2)
     result = experiment.run_bulk_evaluation(make_resources(client), STORIES, repetitions=1)
     checkpoint = checkpoints.load(result.checkpoint_path)
@@ -51,6 +57,7 @@ def test_checkpoint_documents_settings_and_every_model_call(make_resources):
 
 
 def test_changed_ui_context_starts_a_new_checkpoint(make_resources, ui, navigation_targets):
+    """Prüft, dass ein anderer UI-Kontext einen neuen Checkpoint ergibt."""
     resources = make_resources(FakeClient([]))
     smaller_ui = UiContext({**ui.raw, "nodes": ui.raw["nodes"][:-1]})
     changed = Resources(client=resources.client, ui_context=smaller_ui, navigation_targets=navigation_targets)
@@ -58,6 +65,7 @@ def test_changed_ui_context_starts_a_new_checkpoint(make_resources, ui, navigati
 
 
 def test_changed_judge_prompt_judges_again_without_generating(make_resources, tmp_path, monkeypatch):
+    """Prüft, dass ein neuer Judge-Prompt neu bewertet, aber nicht neu generiert."""
     experiment.run_bulk_evaluation(make_resources(FakeClient([json.dumps(ANSWER)] * 2)), STORIES, repetitions=1)
 
     new_prompt = tmp_path / "judge.txt"
@@ -69,6 +77,7 @@ def test_changed_judge_prompt_judges_again_without_generating(make_resources, tm
 
 
 def test_resume_repeats_neither_generation_nor_judge_calls(make_resources):
+    """Prüft, dass Fortsetzen keine neuen API-Aufrufe macht."""
     first = FakeClient([json.dumps(ANSWER)] * 2)
     experiment.run_bulk_evaluation(make_resources(first), STORIES, repetitions=1)
 
@@ -79,7 +88,9 @@ def test_resume_repeats_neither_generation_nor_judge_calls(make_resources):
 
 
 def test_invalid_json_is_regenerated_and_never_scored(make_resources):
+    """Prüft, dass kaputtes JSON neu generiert und nie als 0 % gezählt wird."""
     retries = config.MAX_INVALID_JSON_RETRIES
+    # Erst nur kaputte Antworten, dann eine gute.
     client = FakeClient(["not json"] * (retries + 1) + ["not json", json.dumps(ANSWER)])
     result = experiment.run_bulk_evaluation(make_resources(client), STORIES, repetitions=1)
 
@@ -90,6 +101,7 @@ def test_invalid_json_is_regenerated_and_never_scored(make_resources):
 
 
 def test_reevaluation_generates_nothing(make_resources, checkpoint_dir):
+    """Prüft, dass die Neubewertung nichts neu generiert."""
     client = FakeClient([json.dumps(ANSWER)] * 2)
     path = experiment.run_bulk_evaluation(make_resources(client), STORIES, repetitions=1).checkpoint_path
     checkpoint = checkpoints.load(path)
@@ -102,6 +114,7 @@ def test_reevaluation_generates_nothing(make_resources, checkpoint_dir):
 
 
 def test_judge_receives_the_user_story_as_context(make_resources):
+    """Prüft, dass der Judge die Userstory mitbekommt."""
     client = FakeClient([json.dumps(ANSWER)] * 2)
     experiment.run_bulk_evaluation(make_resources(client), STORIES, repetitions=1)
     judge_inputs = [
@@ -114,10 +127,12 @@ def test_judge_receives_the_user_story_as_context(make_resources):
 
 
 def test_simultaneous_saves_of_one_checkpoint_do_not_collide(tmp_path):
+    """Prüft, dass gleichzeitiges Speichern nichts kaputt macht."""
     path = tmp_path / "bulk_shared.json"
     errors = []
 
     def session():
+        """Speichert 40-mal hintereinander."""
         for number in range(40):
             try:
                 checkpoints.save(path, {"number": number, "runs": {str(key): "x" * 100 for key in range(100)}})
@@ -136,6 +151,8 @@ def test_simultaneous_saves_of_one_checkpoint_do_not_collide(tmp_path):
 
 
 def test_a_checkpoint_is_worked_on_by_one_session_at_a_time(make_resources, monkeypatch):
+    # Wartezeit verkürzen.
+    """Prüft, dass immer nur ein Lauf an einem Checkpoint arbeitet."""
     monkeypatch.setattr(experiment, "RUN_HANDOVER_SECONDS", 0.05)
     resources = make_resources(FakeClient([json.dumps(ANSWER)] * 2))
     path = experiment.checkpoint_path(resources, STORIES, 1)
@@ -148,11 +165,13 @@ def test_a_checkpoint_is_worked_on_by_one_session_at_a_time(make_resources, monk
 
 
 def test_a_second_session_waits_and_reuses_the_finished_work(make_resources):
+    """Prüft, dass ein zweiter Lauf wartet und das Ergebnis mitnutzt."""
     client = FakeClient([json.dumps(ANSWER)] * 2)
     resources = make_resources(client)
     results = []
 
     def session():
+        """Startet einen Lauf."""
         results.append(experiment.run_bulk_evaluation(resources, STORIES, repetitions=1))
 
     sessions = [threading.Thread(target=session) for _ in range(2)]
@@ -166,12 +185,14 @@ def test_a_second_session_waits_and_reuses_the_finished_work(make_resources):
 
 
 def test_bulk_job_runs_in_the_background_and_is_not_started_twice(make_resources):
+    """Prüft, dass der Job im Hintergrund läuft und nicht doppelt startet."""
     from testcase_generator import bulk_jobs
 
     client = FakeClient([json.dumps(ANSWER)] * 2)
     resources = make_resources(client)
     job = bulk_jobs.start(resources, STORIES, repetitions=1)
 
+    # Der Job kann schon fertig sein.
     assert bulk_jobs.start(resources, STORIES, repetitions=1) is job or not job.running
     job.thread.join(timeout=10)
     assert not job.running and job.error is None
@@ -181,6 +202,7 @@ def test_bulk_job_runs_in_the_background_and_is_not_started_twice(make_resources
 
 
 def test_restore_puts_a_downloaded_checkpoint_back_without_losing_progress(make_resources):
+    """Prüft, dass ein Checkpoint ohne Verlust wiederhergestellt wird."""
     client = FakeClient([json.dumps(ANSWER)] * 2)
     resources = make_resources(client)
     result = experiment.run_bulk_evaluation(resources, STORIES, repetitions=1)
@@ -203,6 +225,7 @@ def test_restore_puts_a_downloaded_checkpoint_back_without_losing_progress(make_
 
 
 def test_reevaluation_runs_in_the_background_and_records_the_judge(make_resources):
+    """Prüft, dass die Neubewertung im Hintergrund läuft."""
     from testcase_generator import bulk_jobs
 
     client = FakeClient([json.dumps(ANSWER)] * 2)

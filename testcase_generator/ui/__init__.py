@@ -1,1 +1,1 @@
-"""Streamlit user interface."""
+"""Die Benutzeroberfläche (Streamlit)."""
