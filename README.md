@@ -140,7 +140,7 @@ Mit einer Checkpoint-Datei, z. B. `results/experiment_checkpoint.json` aus dem E
 
 | Metrik | Frage in einfachen Worten | Für welche Variante? |
 |---|---|---|
-| **AC Coverage** | Wird jedes Akzeptanzkriterium von mindestens einem Testfall getestet? Das entscheidet eine zweite KI (der „Judge“). | beide |
+| **AC Coverage** | Wird jedes Akzeptanzkriterium von mindestens einem Testfall getestet? Das entscheidet ein zweites Modell (mittels LLM-as-a-Judge). | beide |
 | **Role Coverage** | Gibt es für jede Rolle aus der Userstory (Director, Manager, Agent) einen Testfall, der sich mit ihr anmeldet? | beide |
 | **Target Node Coverage** | Kommen die Testfälle an allen wichtigen Stellen der Oberfläche an, z. B. am „Create“-Knopf? | nur mit UI-Kontext |
 | **Navigation Path Correctness** | Nimmt jeder Testfall den richtigen Weg zur Funktion, also die richtige Konsole und das richtige Modul? | nur mit UI-Kontext |
