@@ -307,8 +307,7 @@ Grenzen:
 
 - Testfälle, in denen eine Rolle das Modul gar nicht öffnen darf, werden übersprungen. Sie
   werden an Stichwörtern erkannt (`NO_ACCESS_ROLES` und `NO_ACCESS_AREA_WORDS` in
-  `config.py`, Formulierungen in `navigation.py`). Das kann sich irren. Deshalb gibt
-  `correctness_pct_without_skipping` zusätzlich den Wert ohne Überspringen an.
+  `config.py`, Formulierungen in `navigation.py`). 
 - Führt ein Knopf zurück auf eine Seite des Basispfads, kann das den Pfad erfüllen, obwohl
   die Seite nicht regulär geöffnet wurde.
 - US-25 hat keinen Basispfad und wird hier nicht bewertet.
