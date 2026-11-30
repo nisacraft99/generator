@@ -1,4 +1,4 @@
-"""Abschnitt 3: Bulk-Lauf starten, neu bewerten und Ergebnisse ansehen."""
+"""Abschnitt 3: Bulk-Lauf starten, neu bewerten und Ergebnisse ansehen"""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from ..resources import Resources
 from ..user_stories import load_user_stories
 from .evaluation_view import render_evaluation
 
-# Speicherplätze der Bulk-Ergebnisse.
+# Speicherplätze der Bulk-Ergebnisse
 _RESULT_KEYS = (
     "bulk_results_df",
     "bulk_summary_df",
@@ -24,7 +24,7 @@ _RESULT_KEYS = (
     "bulk_checkpoint_path",
     "bulk_checkpoint_stats",
 )
-# Angezeigte Metriken.
+# Angezeigte Metriken
 _SUMMARY_METRICS = (
     ("AC Coverage", "avg_ac_coverage_pct"),
     ("Role Coverage", "avg_role_coverage_pct"),
@@ -34,7 +34,7 @@ _SUMMARY_METRICS = (
 
 
 def render(resources: Resources) -> None:
-    """Zeigt Abschnitt 3."""
+    """Zeigt Abschnitt 3"""
     st.markdown("---")
     st.subheader("Bulk Evaluation")
     st.write(
@@ -50,7 +50,7 @@ def render(resources: Resources) -> None:
             max_value=20,
             value=5,
             step=1,
-            # Beispiel: 25 Stories × 2 Varianten × 5 = 250 Generierungen.
+            # Beispiel: 25 Stories × 2 Varianten × 5 = 250 Generierungen
             help="Example: 5 repetitions with 25 user stories means 25 × 2 variants × 5 = 250 generations.",
         )
     )
@@ -81,7 +81,7 @@ def render(resources: Resources) -> None:
 
 
 def _render_reevaluation_controls():
-    """Upload eines Checkpoints mit drei Knöpfen: anzeigen, neu bewerten, fortsetzen."""
+    """Upload eines Checkpoints mit drei Knöpfen: anzeigen, neu bewerten, fortsetzen"""
     st.markdown("#### Re-evaluate already generated runs")
     st.caption(
         "Use this when you already have a bulk checkpoint/run JSON and only want to recompute the evaluation. "
@@ -108,7 +108,7 @@ def _render_reevaluation_controls():
     if upload is not None:
         try:
             checkpoint = checkpoints.read_upload(upload)
-            # Datei zurückspulen für später.
+            # Datei zurückspulen für später
             upload.seek(0)
             st.info(
                 f"Uploaded checkpoint contains {len(checkpoint.get('runs', {}))} saved run(s); "
@@ -132,7 +132,7 @@ def _render_reevaluation_controls():
     with reevaluate_column:
         reevaluate = st.button(
             "Re-evaluate uploaded runs only (NO generation)",
-            # Gesperrt, solange ein Job läuft.
+            # Gesperrt, solange ein Job läuft
             disabled=checkpoint is None or bulk_jobs.running() is not None,
             type="secondary",
             help=(
@@ -153,7 +153,7 @@ def _render_reevaluation_controls():
 
 
 def _preview_stories(stories_upload: Any) -> list[dict[str, Any]]:
-    """Lädt die Userstories für den nächsten Lauf."""
+    """Lädt die Userstories für den nächsten Lauf"""
     local_name = config.USER_STORIES_PATH.name
     try:
         if stories_upload is not None:
@@ -175,7 +175,7 @@ def _preview_stories(stories_upload: Any) -> list[dict[str, Any]]:
 
 
 def _store(result: experiment.BulkResult, keep_checkpoint_path: bool = True) -> None:
-    """Merkt sich das Ergebnis für die Anzeige."""
+    """Merkt sich das Ergebnis für die Anzeige"""
     state = st.session_state
     state.bulk_results_df = result.rows
     state.bulk_summary_df = experiment.summarize_by_variant(result.rows)
@@ -187,10 +187,10 @@ def _store(result: experiment.BulkResult, keep_checkpoint_path: bool = True) -> 
 
 
 def _show_saved_results(checkpoint: dict[str, Any]) -> None:
-    """Zeigt einen Upload an, ohne API-Aufrufe."""
+    """Zeigt einen Upload an, ohne API-Aufrufe"""
     try:
         result = experiment.load_saved_results(checkpoint)
-        # Download soll nicht auf eine Datei auf dem Server zeigen.
+        # Download soll nicht auf eine Datei auf dem Server zeigen
         _store(result, keep_checkpoint_path=False)
         st.success(
             f"Loaded {len(result.rows)} saved run(s) exactly as stored in the uploaded checkpoint. "
@@ -203,7 +203,7 @@ def _show_saved_results(checkpoint: dict[str, Any]) -> None:
 def _reevaluate(
     resources: Resources, uploaded: dict[str, Any], stories: list[dict[str, Any]], use_current_stories: bool
 ) -> None:
-    """Startet die Neubewertung im Hintergrund."""
+    """Startet die Neubewertung im Hintergrund"""
     try:
         bulk_jobs.start_reevaluation(resources, uploaded, stories, use_current_stories)
     except Exception as error:
@@ -213,7 +213,7 @@ def _reevaluate(
 
 
 def _restore(uploaded: dict[str, Any]) -> None:
-    """Legt einen Upload wieder auf den Server."""
+    """Legt einen Upload wieder auf den Server"""
     try:
         checkpoints.restore(uploaded)
     except (OSError, ValueError) as error:
@@ -228,8 +228,8 @@ def _restore(uploaded: dict[str, Any]) -> None:
 
 
 def _render_run_controls(resources: Resources, stories: list[dict[str, Any]], repetitions: int) -> None:
-    # Maximale Anzahl an API-Aufrufen schätzen.
-    """Zeigt Kosten, Stand und die Knöpfe zum Starten und Löschen."""
+    # Maximale Anzahl an API-Aufrufen schätzen
+    """Zeigt Kosten, Stand und die Knöpfe zum Starten und Löschen"""
     variant_count = len(config.VARIANTS)
     generation_calls = len(stories) * repetitions * variant_count
     judge_calls = sum(story.get("acceptance_criteria_count", 0) for story in stories) * repetitions * variant_count
@@ -239,13 +239,13 @@ def _render_run_controls(resources: Resources, stories: list[dict[str, Any]], re
         "Resume mode does not repeat already checkpointed work."
     )
 
-    # Läuft ein Job: nur den Fortschritt zeigen.
+    # Läuft ein Job: nur den Fortschritt zeigen
     if bulk_jobs.running() is not None:
         _render_running_job()
         return
     _collect_finished_job()
 
-    # Vorhandenen Checkpoint anzeigen.
+    # Vorhandenen Checkpoint anzeigen
     checkpoint_path = experiment.checkpoint_path(resources, stories, repetitions) if stories else None
     checkpoint = checkpoints.load(checkpoint_path)
     if checkpoint:
@@ -268,7 +268,7 @@ def _render_run_controls(resources: Resources, stories: list[dict[str, Any]], re
     run_column, clear_column = st.columns([2, 1])
     with run_column:
         run_clicked = st.button(
-            # Start nur mit API-Zugang und Stories.
+            # Start nur mit API-Zugang und Stories
             "Run / resume bulk evaluation", disabled=not (resources.client and stories), type="primary"
         )
     with clear_column:
@@ -279,7 +279,7 @@ def _render_run_controls(resources: Resources, stories: list[dict[str, Any]], re
             "Use only when you intentionally want to start from scratch.",
         )
 
-    # Checkpoint und Ergebnisse löschen.
+    # Checkpoint und Ergebnisse löschen
     if clear_clicked and checkpoint_path:
         checkpoints.delete(checkpoint_path)
         for key in _RESULT_KEYS:
@@ -287,7 +287,7 @@ def _render_run_controls(resources: Resources, stories: list[dict[str, Any]], re
         st.success("Saved checkpoint cleared. The next run will start from scratch.")
         st.rerun()
 
-    # Bulk-Lauf starten.
+    # Bulk-Lauf starten
     if run_clicked:
         try:
             bulk_jobs.start(resources, stories, repetitions)
@@ -297,14 +297,14 @@ def _render_run_controls(resources: Resources, stories: list[dict[str, Any]], re
         st.rerun()
 
 
-# Alle 5 Sekunden neu laden (nur dieser Teil).
+# Alle 5 Sekunden neu laden (nur dieser Teil)
 @st.fragment(run_every=5)
 def _render_running_job() -> None:
-    """Zeigt den Fortschritt und aktualisiert sich selbst."""
+    """Zeigt den Fortschritt und aktualisiert sich selbst"""
     job = bulk_jobs.running()
-    # Job fertig: ganze Seite neu laden.
+    # Job fertig: ganze Seite neu laden
     if job is None:
-        # Fertig: Ergebnisse anzeigen.
+        # Fertig: Ergebnisse anzeigen
         st.rerun()
         return
     st.info(
@@ -317,10 +317,10 @@ def _render_running_job() -> None:
 
 
 def _collect_finished_job() -> None:
-    """Zeigt das Ergebnis des letzten Jobs einmal an."""
+    """Zeigt das Ergebnis des letzten Jobs einmal an"""
     job = bulk_jobs.latest()
     state = st.session_state
-    # Schon gezeigt? Dann nicht nochmal.
+    # Schon gezeigt? Dann nicht nochmal
     if job is None or job.running or state.get("bulk_job_seen") == job.job_id:
         return
     state.bulk_job_seen = job.job_id
@@ -349,7 +349,7 @@ def _collect_finished_job() -> None:
 
 
 def _render_other_checkpoints(resources: Resources, stories: list[dict[str, Any]]) -> None:
-    """Erklärt, warum kein passender Checkpoint gefunden wurde."""
+    """Erklärt, warum kein passender Checkpoint gefunden wurde"""
     saved = checkpoints.saved_bulk_runs()[:5]
     if not saved:
         return
@@ -370,16 +370,16 @@ def _render_other_checkpoints(resources: Resources, stories: list[dict[str, Any]
 
 
 def _checkpoint_download(path: Any, key: str) -> None:
-    """Download-Knopf für den Checkpoint."""
+    """Download-Knopf für den Checkpoint"""
     path = Path(path)
 
     def read() -> bytes:
-        """Liest die Datei."""
+        """Liest die Datei"""
         return path.read_bytes()
 
     st.download_button(
         "Download checkpoint (current state)",
-        # Datei erst beim Klick lesen; Seite dabei nicht neu laden.
+        # Datei erst beim Klick lesen; Seite dabei nicht neu laden
         data=read,
         file_name=path.name,
         mime="application/json",
@@ -394,7 +394,7 @@ def _checkpoint_download(path: Any, key: str) -> None:
 
 
 def _percent(value: Any) -> str:
-    """Zahl als Prozent mit 2 Stellen oder N/A."""
+    """Zahl als Prozent mit 2 Stellen oder N/A"""
     try:
         return "N/A" if pd.isna(value) else f"{float(value):.2f}%"
     except (TypeError, ValueError):
@@ -402,7 +402,7 @@ def _percent(value: Any) -> str:
 
 
 def _render_variant_summary(summary: pd.DataFrame, variant: str, title: str) -> None:
-    """Zeigt die Durchschnittswerte einer Variante."""
+    """Zeigt die Durchschnittswerte einer Variante"""
     st.markdown(f"#### {title}")
     rows = summary[summary["variant"] == variant]
     if rows.empty:
@@ -420,7 +420,7 @@ def _render_variant_summary(summary: pd.DataFrame, variant: str, title: str) -> 
 
 
 def _render_summary() -> None:
-    """Zeigt die Zusammenfassung beider Varianten."""
+    """Zeigt die Zusammenfassung beider Varianten"""
     summary = st.session_state.get("bulk_summary_df")
     if summary is None or summary.empty:
         return
@@ -452,12 +452,12 @@ def _render_summary() -> None:
 
 
 def _csv_download(label: str, frame: pd.DataFrame, file_name: str) -> None:
-    """Download-Knopf für eine Tabelle als CSV."""
+    """Download-Knopf für eine Tabelle als CSV"""
     st.download_button(label, data=frame.to_csv(index=False).encode("utf-8"), file_name=file_name, mime="text/csv")
 
 
 def _render_downloads() -> None:
-    """Zeigt weitere Downloads."""
+    """Zeigt weitere Downloads"""
     state = st.session_state
     by_story = state.get("bulk_by_us_df")
     if by_story is not None and not by_story.empty:
@@ -465,7 +465,7 @@ def _render_downloads() -> None:
             st.dataframe(by_story, width="stretch")
             _csv_download("download user-story summary CSV", by_story, "bulk_evaluation_by_user_story.csv")
 
-    # Hier nur die Kopie einer Neubewertung anbieten.
+    # Hier nur die Kopie einer Neubewertung anbieten
     checkpoint_path = state.get("bulk_checkpoint_path")
     if checkpoint_path and Path(checkpoint_path).name.startswith("uploaded_") and os.path.exists(checkpoint_path):
         try:
@@ -488,7 +488,7 @@ def _render_downloads() -> None:
 
 
 def _render_run_details(resources: Resources) -> None:
-    """Zeigt Details und PDF eines einzelnen Durchlaufs."""
+    """Zeigt Details und PDF eines einzelnen Durchlaufs"""
     runs = st.session_state.get("bulk_runs_store")
     if not runs:
         return
@@ -508,7 +508,7 @@ def _render_run_details(resources: Resources) -> None:
     with repetition_column:
         repetition = st.selectbox("Repetition", sorted(results["repetition"].unique().tolist()), key="bulk_pdf_rep")
 
-    # Name des Durchlaufs wie im Checkpoint.
+    # Name des Durchlaufs wie im Checkpoint
     key = checkpoints.run_key(story_id, variant, repetition)
     run = runs.get(key)
     if not run or "cases" not in run:
