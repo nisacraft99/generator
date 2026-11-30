@@ -102,9 +102,6 @@ Hier muss man nichts abtippen. Die App holt die Userstory aus `data/bulk_usersto
 
 Damit laufen **alle** Userstories auf einmal durch, jeweils ohne und mit UI-Kontext.
 
-> **Achtung, das kostet Geld.** Mit 25 Userstories und 5 Wiederholungen sind das
-> 250 Generierungen und 2.410 Bewertungen (eine pro Kriterium). Die App zeigt vor dem Start,
-> wie viele Aufrufe es höchstens werden.
 
 1. Anzahl der Wiederholungen wählen (Standard: 5).
 2. Optional eine eigene Userstory-Datei hochladen. Sonst nimmt die App
@@ -124,7 +121,7 @@ Gut zu wissen:
 mit **Download checkpoint (current state)** heruntergeladen werden. Läuft die App auf einem
 Server, kann dieser Ordner bei einem Neustart verloren gehen.
 
-### Gespeicherte Ergebnisse ansehen (kostenlos)
+### Gespeicherte Ergebnisse ansehen
 
 Mit einer Checkpoint-Datei, z. B. `results/experiment_checkpoint.json` aus dem Experiment der Arbeit:
 
