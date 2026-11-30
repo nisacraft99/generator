@@ -1,4 +1,4 @@
-"""Zeigt die Bewertung einer Ausgabe mit Begründungen."""
+"""Zeigt die Bewertung einer Ausgabe mit Begründungen"""
 
 from __future__ import annotations
 
@@ -10,17 +10,17 @@ from ..ui_model import UiContext
 
 
 def _percent(value: Any) -> str:
-    """Zahl als Prozent oder N/A."""
+    """Zahl als Prozent oder N/A"""
     return "N/A" if value is None else f"{value}%"
 
 
 def _status(covered: bool) -> str:
-    """Covered oder Not covered."""
+    """Covered oder Not covered"""
     return "Covered" if covered else "Not covered"
 
 
 def render_evaluation(ui: UiContext, evaluation: dict[str, Any], header: str = "Automated Evaluation") -> None:
-    """Zeigt die vier Metriken und ihre Details."""
+    """Zeigt die vier Metriken und ihre Details"""
     ac = evaluation.get("ac", {})
     role = evaluation.get("role", {})
     target_node = evaluation.get("target_node", {})
@@ -40,7 +40,7 @@ def render_evaluation(ui: UiContext, evaluation: dict[str, Any], header: str = "
 
 
 def _render_ac_coverage(ac: dict[str, Any]) -> None:
-    """Zeigt die AC Coverage mit den Begründungen des Judges."""
+    """Zeigt die AC Coverage mit den Begründungen des Judges"""
     st.write("**AC Coverage**")
     if ac.get("note"):
         st.warning(ac["note"])
@@ -54,7 +54,7 @@ def _render_ac_coverage(ac: dict[str, Any]) -> None:
 
 
 def _render_role_coverage(role: dict[str, Any]) -> None:
-    """Zeigt die Role Coverage pro Rolle."""
+    """Zeigt die Role Coverage pro Rolle"""
     st.write("**Role Coverage**")
     required = role.get("required_roles", []) or []
     generated = role.get("generated_roles", []) or []
@@ -67,7 +67,7 @@ def _render_role_coverage(role: dict[str, Any]) -> None:
     with st.expander("Role Coverage details and reasons"):
         for name in required:
             covered = name in generated
-            # Satzanfang je nach Ergebnis.
+            # Satzanfang je nach Ergebnis
             finding = "An" if covered else "No"
             st.write(f"**{name.title()} — {_status(covered)}**")
             st.caption(
@@ -78,7 +78,7 @@ def _render_role_coverage(role: dict[str, Any]) -> None:
 
 
 def _render_target_node_coverage(target_node: dict[str, Any]) -> None:
-    """Zeigt die Target Node Coverage pro Ziel-Element."""
+    """Zeigt die Target Node Coverage pro Ziel-Element"""
     st.write("**Target Node Coverage**")
     if target_node.get("note"):
         st.info(target_node["note"])
@@ -106,9 +106,9 @@ def _render_target_node_coverage(target_node: dict[str, Any]) -> None:
 
 
 def _render_navigation_path(ui: UiContext, navigation: dict[str, Any]) -> None:
-    """Zeigt die Navigation Path Correctness pro Testfall."""
+    """Zeigt die Navigation Path Correctness pro Testfall"""
     def path_text(node_ids: list[str]) -> str:
-        """Macht aus IDs lesbare Namen mit Pfeilen."""
+        """Macht aus IDs lesbare Namen mit Pfeilen"""
         return " → ".join(ui.name_of(node_id) for node_id in node_ids) or "—"
 
     st.write("**Navigation Path Correctness**")
@@ -119,7 +119,7 @@ def _render_navigation_path(ui: UiContext, navigation: dict[str, Any]) -> None:
     skipped = navigation.get("skipped_count") or 0
     st.write(
         f"{navigation.get('correct_count', 0)}/{navigation.get('evaluated_count', 0)} "
-        # Übersprungene nur anzeigen, wenn es welche gibt.
+        # Übersprungene nur anzeigen, wenn es welche gibt
         f"evaluable test-case paths correct{f'; {skipped} skipped' if skipped else ''}"
     )
     st.caption(
@@ -141,7 +141,7 @@ def _render_navigation_path(ui: UiContext, navigation: dict[str, Any]) -> None:
             is_correct = bool(detail.get("is_correct"))
             missing = detail.get("missing_nodes", []) or []
             unknown = detail.get("invalid_ui_node_ids", []) or []
-            # Passende Begründung wählen.
+            # Passende Begründung wählen
             if is_correct:
                 reason = (
                     "All required_per_testcase nodes occur in the required order. "
