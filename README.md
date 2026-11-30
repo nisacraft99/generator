@@ -45,12 +45,13 @@ zwei eingeklappte Bereiche. Ein Klick auf den Titel klappt sie auf.
 ### Oben: der Generator (eine eigene Userstory)
 
 1. **User Story ID** eintragen, z. B. `US-4`. Das ist optional, aber nötig, wenn eine Bewertung des Outputs durch das Tool gewünscht ist.
-2. **User Story** eintragen.
-3. **Acceptance Criteria** eintragen: **ein Kriterium pro Zeile**.
-4. Auf **Export without UI context** oder **Export with UI context** klicken.
+   Eine Bewertung des Outputs ist nur bei den Userstories aus der Arbeit möglich, 
+3. **User Story** eintragen.
+4. **Acceptance Criteria** eintragen: **ein Kriterium pro Zeile**.
+5. Auf **Export without UI context** oder **Export with UI context** klicken.
    Die Knöpfe sind grau, solange Userstory oder Kriterien fehlen.
-5. Mit **Download PDF** die Testfälle als PDF herunterladen.
-6. Optional: Mit **Evaluate current output** die Testfälle bewerten.
+6. Mit **Download PDF** die Testfälle als PDF herunterladen.
+7. Optional: Mit **Evaluate current output** die Testfälle bewerten.
    Dafür braucht man eine ID. Die Navigations-Metriken gibt es nur für die 25 Userstories
    aus der Arbeit (`US-1` bis `US-25`).
 
