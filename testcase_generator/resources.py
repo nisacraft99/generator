@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from . import config
 from .ui_model import UiContext
 
-# App startet auch ohne openai-Paket.
+# App startet auch ohne openai-Paket
 try:
     from openai import OpenAI
 except ImportError:
@@ -23,7 +23,7 @@ except ImportError:
 
 @dataclass(frozen=True)
 class Resources:
-    """Sammelt API-Zugang, UI-Kontext und Navigationsziele an einer Stelle."""
+    """Sammelt API-Zugang, UI-Kontext und Navigationsziele an einer Stelle"""
 
     client: Any
     ui_context: UiContext
