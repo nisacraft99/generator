@@ -44,7 +44,7 @@ zwei eingeklappte Bereiche. Ein Klick auf den Titel klappt sie auf.
 
 ### Oben: der Generator (eine eigene Userstory)
 
-1. **User Story ID** eintragen, z. B. `US-4`. Das ist optional, aber zum Bewerten nötig.
+1. **User Story ID** eintragen, z. B. `US-4`. Das ist optional, aber nötig, wenn eine Bewertung des Outputs durch das Tool gewünscht ist.
 2. **User Story** eintragen.
 3. **Acceptance Criteria** eintragen: **ein Kriterium pro Zeile**.
 4. Auf **Export without UI context** oder **Export with UI context** klicken.
