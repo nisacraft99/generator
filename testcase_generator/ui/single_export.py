@@ -1,4 +1,4 @@
-"""Abschnitt 2: Eine Userstory aus der Datei generieren."""
+"""Abschnitt 2: Eine Userstory aus der Datei generieren"""
 
 from __future__ import annotations
 
@@ -12,12 +12,12 @@ from ..resources import Resources
 from ..user_stories import find_user_story, load_user_stories
 from .evaluation_view import render_evaluation
 
-# Text der Auswahl.
+# Text der Auswahl
 _WITH_UI_LABEL = "with UI context"
 
 
 def render(resources: Resources) -> None:
-    """Zeigt Abschnitt 2: Nummer, Variante, Knöpfe, Ergebnis."""
+    """Zeigt Abschnitt 2: Nummer, Variante, Knöpfe, Ergebnis"""
     state = st.session_state
     st.markdown("---")
     st.subheader("Single User Story Export")
@@ -71,7 +71,7 @@ def render(resources: Resources) -> None:
 
 
 def _generate(resources: Resources, lookup: str, use_ui: bool) -> None:
-    """Lädt die Story, generiert Testfälle und baut das PDF."""
+    """Lädt die Story, generiert Testfälle und baut das PDF"""
     state = st.session_state
     try:
         stories = load_user_stories(config.USER_STORIES_PATH)
@@ -99,7 +99,7 @@ def _generate(resources: Resources, lookup: str, use_ui: bool) -> None:
         state.single_export_info = (
             f"Single export ready for {story['id']} — {variant} (test cases: {len(cases)}). Evaluation not run yet."
         )
-    # Bei Fehler alles zurücksetzen.
+    # Bei Fehler alles zurücksetzen
     except Exception as error:
         state.single_export_pdf = None
         state.single_cases = []
@@ -109,12 +109,12 @@ def _generate(resources: Resources, lookup: str, use_ui: bool) -> None:
         state.single_variant = None
         st.error(f"Single export failed: {error}")
         return
-    # Seite neu laden, damit der Knopf stimmt.
+    # Seite neu laden, damit der Knopf stimmt
     st.rerun()
 
 
 def _evaluate(resources: Resources) -> None:
-    """Bewertet den Einzel-Export und baut das PDF neu."""
+    """Bewertet den Einzel-Export und baut das PDF neu"""
     state = st.session_state
     story = state.single_selected_item
     if not story:
