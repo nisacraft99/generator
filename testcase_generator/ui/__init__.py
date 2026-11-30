@@ -1,1 +1,1 @@
-"""Die Benutzeroberfläche (Streamlit)."""
+"""Die Benutzeroberfläche (Streamlit)"""
