@@ -9,7 +9,7 @@ class UiContext:
     """Bildschirme, Buttons usw. der App und wie man zwischen ihnen wechselt"""
 
     def __init__(self, raw: Any):
-        """Liest die Daten ein und baut Listen zum schnellen Nachschlagen."""
+        """Liest die Daten ein und baut Listen zum schnellen Nachschlagen"""
         self.raw: dict[str, Any] = raw if isinstance(raw, dict) else {}
         nodes = self.raw.get("nodes", []) or []
         relationships = self.raw.get("relationships", []) or []
