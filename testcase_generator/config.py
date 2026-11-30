@@ -1,4 +1,4 @@
-"""Zentrale Einstellungen: Pfade, Modelle und feste Werte."""
+"""Zentrale Einstellungen: Pfade, Modelle und feste Werte"""
 
 
 from pathlib import Path
@@ -32,7 +32,7 @@ JUDGE_REASONING_EFFORT = "none"
 JUDGE_MAX_COMPLETION_TOKENS = 500  # enthält Denk-Tokens des Modells
 JUDGE_VERSION = "v4"
 
-# Die zwei Varianten: erst ohne, dann mit UI-Kontext.
+# Die zwei Varianten: erst ohne, dann mit UI-Kontext
 VARIANT_WITH_UI = "with_ui_context"
 VARIANT_WITHOUT_UI = "without_ui_context"
 VARIANTS = ((VARIANT_WITHOUT_UI, False), (VARIANT_WITH_UI, True))
@@ -47,7 +47,7 @@ CHECKPOINT_VERSION = 1
 # Die drei Benuzerollen im System
 ROLES = ("director", "manager", "agent")
 
-# Schlüsselwörter, an denen Testfälle ohne Modulzugriff erkannt werden.
+# Schlüsselwörter, an denen Testfälle ohne Modulzugriff erkannt werden
 # Diese werden bei der Navigation Path Correctness übersprungen
 NO_ACCESS_ROLES = ("manager", "agent")
 NO_ACCESS_AREA_WORDS = (
@@ -61,5 +61,5 @@ NO_ACCESS_AREA_WORDS = (
 
 
 def variant_name(use_ui_context: bool) -> str:
-    """Gibt den Variantennamen zurück: „with_ui_context“ für True, „without_ui_context“ für False."""
+    """Gibt den Variantennamen zurück: „with_ui_context“ für True, „without_ui_context“ für False"""
     return VARIANT_WITH_UI if use_ui_context else VARIANT_WITHOUT_UI
