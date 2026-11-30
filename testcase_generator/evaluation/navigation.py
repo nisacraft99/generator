@@ -1,6 +1,6 @@
-"""Navigations-Metriken, nur für Testfälle mit UI-Kontext.
+"""Navigations-Metriken, nur für Testfälle mit UI-Kontext
 
-Navigation Path Correctness prüft den Weg, Target Node Coverage das Ziel.
+Navigation Path Correctness prüft den Weg, Target Node Coverage das Ziel
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from .. import config
 from ..ui_model import UiContext
 from .text import case_text, normalize_text
 
-# Hinweise, wenn ohne UI-Kontext nicht bewertet wird.
+# Hinweise, wenn ohne UI-Kontext nicht bewertet wird
 NOT_EVALUATED_PATH_NOTE = (
     "Navigation Path Correctness is only evaluated for outputs generated with UI context, "
     "because only those outputs are expected to contain explicit ui_node_id paths. "
@@ -25,7 +25,7 @@ NOT_EVALUATED_TARGET_NOTE = (
     "steps to technical UI nodes would require fragile alias rules and could distort the comparison."
 )
 
-# Verben wie click oder open: Der Schritt löst etwas aus.
+# Verben wie click oder open: Der Schritt löst etwas aus
 _ACTIVATION_PATTERNS = [
     r"\bclick(?:s|ed|ing)?\b",
     r"\bselect(?:s|ed|ing)?\b",
@@ -45,13 +45,13 @@ _ACTIVATION_PATTERNS = [
     r"\bback\b",
     r"\bsearch(?:es|ed|ing)?\b",
 ]
-# Wörter wie opens oder displayed: Ein neuer Bildschirm erscheint.
+# Wörter wie opens oder displayed: Ein neuer Bildschirm erscheint
 _TRANSITION_RESULT_PATTERN = (
     r"\b(open|opens|opened|display|displayed|shown|show|appears|appear|redirect|redirected|"
     r"navigate|navigated|load|loaded|return|returned)\b"
 )
 
-# Wörter, an denen Berechtigungstests erkannt werden.
+# Wörter, an denen Berechtigungstests erkannt werden
 _PERMISSION_WORDS = [
     "permission",
     "permissions",
@@ -123,7 +123,7 @@ _DENIED_CONTROL_PHRASES = [
 
 
 def _all_steps(test_case: dict[str, Any]) -> list[Any]:
-    """Gibt alle Schritte eines Testfalls zurück, jeden nur einmal."""
+    """Gibt alle Schritte eines Testfalls zurück, jeden nur einmal"""
     steps = list(test_case.get("navigation_steps", []) or [])
     steps.extend(test_case.get("steps_only", []) or [])
     if not steps:
@@ -132,9 +132,9 @@ def _all_steps(test_case: dict[str, Any]) -> list[Any]:
 
 
 def relationship_targets(ui: UiContext, node_id: str, step_text: str, expected_text: str) -> list[str]:
-    """Findet die Bildschirme, die ein Schritt direkt öffnet."""
+    """Findet die Bildschirme, die ein Schritt direkt öffnet"""
     node_id = str(node_id or "").strip()
-    # Login öffnet nichts.
+    # Login öffnet nichts
     if not node_id or node_id == "LOGIN":
         return []
 
@@ -157,22 +157,22 @@ def relationship_targets(ui: UiContext, node_id: str, step_text: str, expected_t
         if not uses_relationship:
             continue
 
-        # Ausgelöst durch ein Verb oder durch das erwartete Ergebnis.
+        # Ausgelöst durch ein Verb oder durch das erwartete Ergebnis
         target_name = normalize_text(ui.node_names.get(target, ""))
         target_named = bool(target_name and target_name in expected)
         triggered = activates or (target_named and expects_transition)
-        # Keine Doppelten.
+        # Keine Doppelten
         if triggered and target != node_id and target not in reached:
             reached.append(target)
     return reached
 
 
 def navigation_path(ui: UiContext, test_case: dict[str, Any]) -> list[str]:
-    """Ermittelt den Weg eines Testfalls durch die Oberfläche."""
+    """Ermittelt den Weg eines Testfalls durch die Oberfläche"""
     path: list[str] = []
 
     def append(node_id: str) -> None:
-        """Hängt ein Element an, aber nicht zweimal hintereinander."""
+        """Hängt ein Element an, aber nicht zweimal hintereinander"""
         if node_id and node_id != "LOGIN" and node_id in ui.node_ids and (not path or path[-1] != node_id):
             path.append(node_id)
 
@@ -189,7 +189,7 @@ def navigation_path(ui: UiContext, test_case: dict[str, Any]) -> list[str]:
 
 
 def unknown_node_ids(ui: UiContext, test_case: dict[str, Any]) -> list[str]:
-    """Findet IDs, die es in der Oberfläche nicht gibt."""
+    """Findet IDs, die es in der Oberfläche nicht gibt"""
     unknown: list[str] = []
     for step in _all_steps(test_case):
         if not isinstance(step, dict):
@@ -204,12 +204,12 @@ def unknown_node_ids(ui: UiContext, test_case: dict[str, Any]) -> list[str]:
 
 
 def negative_test_kind(test_case: dict[str, Any]) -> str:
-    """Erkennt Berechtigungstests: no_access, base_only oder none."""
+    """Erkennt Berechtigungstests: no_access, base_only oder none"""
     text = case_text(test_case)
     is_negative_type = "negative" in normalize_text(str(test_case.get("type", "")))
     names_restricted_role = any(role in text for role in config.NO_ACCESS_ROLES)
 
-    # no_access: Die Rolle darf das Modul gar nicht öffnen.
+    # no_access: Die Rolle darf das Modul gar nicht öffnen
     if (
         names_restricted_role
         and any(word in text for word in config.NO_ACCESS_AREA_WORDS)
@@ -217,7 +217,7 @@ def negative_test_kind(test_case: dict[str, Any]) -> str:
     ):
         return "no_access"
 
-    # base_only: Die Rolle kommt hin, aber eine Aktion ist verboten.
+    # base_only: Die Rolle kommt hin, aber eine Aktion ist verboten
     has_permission_wording = any(word in text for word in _PERMISSION_WORDS)
     denies_action = any(phrase in text for phrase in _DENIED_ACTION_PHRASES) or any(
         phrase in text for phrase in _DENIED_CONTROL_PHRASES
@@ -228,7 +228,7 @@ def negative_test_kind(test_case: dict[str, Any]) -> str:
 
 
 def is_ordered_subsequence(expected: list[str], actual: list[str]) -> bool:
-    """Prüft, ob alle Pflicht-Elemente in der richtigen Reihenfolge vorkommen."""
+    """Prüft, ob alle Pflicht-Elemente in der richtigen Reihenfolge vorkommen"""
     position = 0
     for node in actual:
         if position < len(expected) and node == expected[position]:
@@ -240,7 +240,7 @@ def is_ordered_subsequence(expected: list[str], actual: list[str]) -> bool:
 
 
 def _node_list(values: Any) -> list[str]:
-    """Macht aus einem Eintrag immer eine Liste."""
+    """Macht aus einem Eintrag immer eine Liste"""
     if not values:
         return []
     if isinstance(values, list):
@@ -249,7 +249,7 @@ def _node_list(values: Any) -> list[str]:
 
 
 def find_targets(navigation_targets: dict[str, Any], story_id: str) -> dict[str, Any] | None:
-    """Holt die Navigationsziele einer Userstory."""
+    """Holt die Navigationsziele einer Userstory"""
     direct = navigation_targets.get(story_id.strip())
     if direct:
         return direct
@@ -263,7 +263,7 @@ def find_targets(navigation_targets: dict[str, Any], story_id: str) -> dict[str,
 
 
 def path_not_evaluated() -> dict[str, Any]:
-    """Platzhalter für Ausgaben ohne UI-Kontext."""
+    """Platzhalter für Ausgaben ohne UI-Kontext"""
     return {
         "correctness_pct": None,
         "correct_count": None,
@@ -276,7 +276,7 @@ def path_not_evaluated() -> dict[str, Any]:
 
 
 def target_nodes_not_evaluated() -> dict[str, Any]:
-    """Platzhalter für Ausgaben ohne UI-Kontext."""
+    """Platzhalter für Ausgaben ohne UI-Kontext"""
     return {
         "coverage_pct": None,
         "covered_count": None,
@@ -295,8 +295,8 @@ def evaluate_navigation_path(
     story_id: str,
     cases: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Navigation Path Correctness: Anteil der Testfälle mit richtigem Weg (in %)."""
-    # Ohne Navigationsziele keine Bewertung.
+    """Navigation Path Correctness: Anteil der Testfälle mit richtigem Weg (in %)"""
+    # Ohne Navigationsziele keine Bewertung
     targets = find_targets(navigation_targets, story_id)
     if not targets:
         return _empty_path_result(f"No navigation targets found for {story_id}")
@@ -306,7 +306,7 @@ def evaluate_navigation_path(
         return _empty_path_result(f"No target definitions found for {story_id}")
 
     title = str(targets.get("title") or "Navigation target")
-    # Zähler.
+    # Zähler
     evaluated = correct = skipped = correct_of_all = 0
     details = []
 
@@ -314,7 +314,7 @@ def evaluate_navigation_path(
         actual = navigation_path(ui, case)
         unknown = unknown_node_ids(ui, case)
         kind = negative_test_kind(case)
-        # Für den Wert ohne Überspringen.
+        # Für den Wert ohne Überspringen
         correct_of_all += bool(base_path) and is_ordered_subsequence(base_path, actual) and not unknown
         detail = {
             "tc_id": case.get("id", ""),
@@ -329,31 +329,31 @@ def evaluate_navigation_path(
             "skip_reason": "",
         }
 
-        # Tests ohne Modulzugriff überspringen.
+        # Tests ohne Modulzugriff überspringen
         if kind == "no_access":
             skipped += 1
             detail["skip_reason"] = "No-access permission test: no path to the feature is expected."
             details.append(detail)
             continue
 
-        # base_only wird normal bewertet.
+        # base_only wird normal bewertet
         if kind == "base_only":
             detail["selected_target"] = f"{title} — base navigation"
         detail["can_evaluate"] = bool(base_path)
         detail["order_ok"] = is_ordered_subsequence(base_path, actual)
-        # Fehlende Pflicht-Elemente merken.
+        # Fehlende Pflicht-Elemente merken
         detail["missing_nodes"] = [node for node in base_path if node not in actual]
 
         if detail["can_evaluate"]:
             evaluated += 1
-            # Richtig: Reihenfolge stimmt, nichts fehlt, keine falsche ID.
+            # Richtig: Reihenfolge stimmt, nichts fehlt, keine falsche ID
             detail["is_correct"] = detail["order_ok"] and not detail["missing_nodes"] and not unknown
             correct += detail["is_correct"]
         else:
             detail["skip_reason"] = "No per-testcase navigation path is defined."
         details.append(detail)
 
-    # Hinweis, wenn nichts bewertet werden konnte.
+    # Hinweis, wenn nichts bewertet werden konnte
     if evaluated:
         note = None
     elif skipped:
@@ -366,7 +366,7 @@ def evaluate_navigation_path(
         "correct_count": correct,
         "evaluated_count": evaluated,
         "skipped_count": skipped,
-        # Wert ohne Überspringen.
+        # Wert ohne Überspringen
         "correctness_pct_without_skipping": round(correct_of_all / len(cases) * 100, 2)
         if base_path and cases
         else None,
@@ -376,7 +376,7 @@ def evaluate_navigation_path(
 
 
 def _empty_path_result(note: str) -> dict[str, Any]:
-    """Leeres Ergebnis mit Hinweis."""
+    """Leeres Ergebnis mit Hinweis"""
     return {
         "correctness_pct": None,
         "correct_count": None,
@@ -394,12 +394,12 @@ def evaluate_target_node_coverage(
     story_id: str,
     cases: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Target Node Coverage: Anteil der erreichten Ziel-Elemente (in %)."""
+    """Target Node Coverage: Anteil der erreichten Ziel-Elemente (in %)"""
     targets = find_targets(navigation_targets, story_id)
     if not targets:
         return _empty_target_result(f"No target nodes found for {story_id}")
 
-    # Ziel-Elemente ohne Doppelte.
+    # Ziel-Elemente ohne Doppelte
     expected: list[str] = []
     for node in _node_list(targets.get("required_across_story")):
         node = node.strip()
@@ -410,7 +410,7 @@ def evaluate_target_node_coverage(
 
     reached: list[str] = []
     for case in cases:
-        # Berechtigungstests zählen hier nicht.
+        # Berechtigungstests zählen hier nicht
         if negative_test_kind(case) != "none":
             continue
         for node in navigation_path(ui, case):
@@ -425,14 +425,14 @@ def evaluate_target_node_coverage(
         "actual_nodes": reached,
         "expected_nodes": expected,
         "missing_nodes": [node for node in expected if node not in reached],
-        # Details für die Anzeige.
+        # Details für die Anzeige
         "details": [{"node_id": node, "node_name": ui.name_of(node), "covered": node in covered} for node in expected],
         "note": None,
     }
 
 
 def _empty_target_result(note: str) -> dict[str, Any]:
-    """Leeres Ergebnis mit Hinweis."""
+    """Leeres Ergebnis mit Hinweis"""
     return {
         "coverage_pct": None,
         "covered_count": None,
