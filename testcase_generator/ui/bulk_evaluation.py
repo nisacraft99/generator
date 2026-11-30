@@ -35,11 +35,8 @@ _SUMMARY_METRICS = (
 
 def render(resources: Resources) -> None:
     """Zeigt Abschnitt 3"""
-    # Eingeklappt, außer ein Lauf läuft, ist gerade fertig geworden oder es gibt Ergebnisse
-    job = bulk_jobs.latest()
-    job_to_show = job is not None and (job.running or st.session_state.get("bulk_job_seen") != job.job_id)
-    has_content = job_to_show or st.session_state.get("bulk_results_df") is not None
-    with st.expander("Bulk Evaluation", expanded=has_content):
+    # Beim Start immer eingeklappt
+    with st.expander("Bulk Evaluation", expanded=False):
         st.write(
             "This runs all user stories in a bulk JSON file. For every user story, the tool generates "
             "test cases once without UI context and once with UI context. You can repeat the whole run "
